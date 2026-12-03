@@ -1,0 +1,271 @@
+{
+ "my_squad": {
+  "expected_total": 149.5882489556133,
+  "cost": 98.49999999999999,
+  "squad": [
+   {
+    "player_id": 7223,
+    "name": "Clement Frisch",
+    "team": "KBA",
+    "pos": "F",
+    "price": 5.2,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 6.357291466170483,
+    "p_play": 0.8841323868808064
+   },
+   {
+    "player_id": 4084,
+    "name": "Dustin Sleva",
+    "team": "ZAL",
+    "pos": "F",
+    "price": 6.3,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 7.447999571276327,
+    "p_play": 0.9600074337866377
+   },
+   {
+    "player_id": 4005,
+    "name": "Edwin Jackson",
+    "team": "ASV",
+    "pos": "F",
+    "price": 4.1,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 3.1572652332030375,
+    "p_play": 0.85
+   },
+   {
+    "player_id": 11521,
+    "name": "Marc-owen Fodzo Dada",
+    "team": "ASV",
+    "pos": "G",
+    "price": 5.1,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 5.629345765247387,
+    "p_play": 0.8954818736870583
+   },
+   {
+    "player_id": 3806,
+    "name": "Duane Washington",
+    "team": "BAY",
+    "pos": "G",
+    "price": 10.8,
+    "role": "sixth",
+    "captain": false,
+    "exp_pts": 12.527095587537223,
+    "p_play": 0.9191096066417627
+   },
+   {
+    "player_id": 4094,
+    "name": "Kenan Kamenjas",
+    "team": "KBA",
+    "pos": "C",
+    "price": 6.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 13.712176928394262,
+    "p_play": 0.9484004577685075
+   },
+   {
+    "player_id": 7346,
+    "name": "Zacharie Perrin",
+    "team": "KBA",
+    "pos": "C",
+    "price": 8.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 13.158828283233337,
+    "p_play": 0.9645678186841977
+   },
+   {
+    "player_id": 3766,
+    "name": "Sasha Vezenkov",
+    "team": "OLY",
+    "pos": "F",
+    "price": 20.1,
+    "role": "starter",
+    "captain": true,
+    "exp_pts": 24.59384242057752,
+    "p_play": 0.9482397514713647
+   },
+   {
+    "player_id": 7193,
+    "name": "Vasilije Micic",
+    "team": "HTA",
+    "pos": "G",
+    "price": 11.8,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 15.948608977239733,
+    "p_play": 0.9558003859012264
+   },
+   {
+    "player_id": 3851,
+    "name": "Andres Feliz",
+    "team": "RMB",
+    "pos": "G",
+    "price": 10.1,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 15.85711381683431,
+    "p_play": 0.9761046855219797
+   }
+  ],
+  "coach": {
+   "player_id": 3885,
+   "name": "Georgios Bartzokas",
+   "team": "OLY",
+   "price": 10.6,
+   "exp_pts": 17.9007895032708
+  }
+ },
+ "season": 2026,
+ "matchday": 15,
+ "generated_utc": "2026-12-03T05:16:59.823631+00:00",
+ "deadline_utc": "2026-12-03T17:30:00+00:00",
+ "budget": 100.0,
+ "cost": 99.4,
+ "expected_total": 154.68522176662003,
+ "squad": [
+  {
+   "player_id": 3916,
+   "name": "Gabriele Procida",
+   "team": "RMB",
+   "pos": "F",
+   "price": 4.9,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 5.7175012588510565,
+   "p_play": 0.9193070007013847
+  },
+  {
+   "player_id": 7223,
+   "name": "Clement Frisch",
+   "team": "KBA",
+   "pos": "F",
+   "price": 5.2,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 6.357291466170483,
+   "p_play": 0.8841323868808064
+  },
+  {
+   "player_id": 8644,
+   "name": "Stefan Joksimovic",
+   "team": "KBA",
+   "pos": "F",
+   "price": 4.7,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 6.271911916265189,
+   "p_play": 0.8725880307979661
+  },
+  {
+   "player_id": 8993,
+   "name": "Cory Joseph",
+   "team": "OLY",
+   "pos": "G",
+   "price": 7.2,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 11.528339431393201,
+   "p_play": 0.9384081408305718
+  },
+  {
+   "player_id": 3851,
+   "name": "Andres Feliz",
+   "team": "RMB",
+   "pos": "G",
+   "price": 10.1,
+   "role": "sixth",
+   "captain": false,
+   "exp_pts": 15.85711381683431,
+   "p_play": 0.9761046855219797
+  },
+  {
+   "player_id": 4094,
+   "name": "Kenan Kamenjas",
+   "team": "KBA",
+   "pos": "C",
+   "price": 6.2,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 13.712176928394262,
+   "p_play": 0.9484004577685075
+  },
+  {
+   "player_id": 7346,
+   "name": "Zacharie Perrin",
+   "team": "KBA",
+   "pos": "C",
+   "price": 8.2,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 13.158828283233337,
+   "p_play": 0.9645678186841977
+  },
+  {
+   "player_id": 3766,
+   "name": "Sasha Vezenkov",
+   "team": "OLY",
+   "pos": "F",
+   "price": 20.1,
+   "role": "starter",
+   "captain": true,
+   "exp_pts": 24.59384242057752,
+   "p_play": 0.9482397514713647
+  },
+  {
+   "player_id": 7193,
+   "name": "Vasilije Micic",
+   "team": "HTA",
+   "pos": "G",
+   "price": 11.8,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 15.948608977239733,
+   "p_play": 0.9558003859012264
+  },
+  {
+   "player_id": 4360,
+   "name": "Evan Fournier",
+   "team": "OLY",
+   "pos": "G",
+   "price": 10.4,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 13.982497380152607,
+   "p_play": 0.9101101938496791
+  }
+ ],
+ "coach": {
+  "player_id": 3885,
+  "name": "Georgios Bartzokas",
+  "team": "OLY",
+  "price": 10.6,
+  "exp_pts": 17.9007895032708
+ },
+ "notes": [
+  "46 players have not played a EuroLeague game this season (12 of them not mapped to EuroLeague ids): debut average 5.1 pts \u00d7 P(plays) 0.25 unless you override",
+  "Box scores through 2026-11-25; app line-ups fetched 2026-12-03 05:16 UTC"
+ ],
+ "trades": {
+  "out": [
+   "Johannes Thiemann",
+   "Ibon Navarro",
+   "Theo Maledon",
+   "Rodions Kurucs"
+  ],
+  "in": [
+   "Vasilije Micic",
+   "Zacharie Perrin",
+   "Dustin Sleva",
+   "Georgios Bartzokas"
+  ],
+  "gain": 37.252610056672495
+ },
+ "dry_run": "Round 15, run on Thu 3 Dec 05:15 UTC with Kurucs, Maledon and Abalde marked OUT. Trades from the Round 14 squad (4 trades, 0.0 credits in the bank). Box scores through Round 14; line-ups fetched live."
+}
