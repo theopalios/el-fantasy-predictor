@@ -1,0 +1,271 @@
+{
+ "my_squad": {
+  "expected_total": 140.82720811198305,
+  "cost": 98.9,
+  "squad": [
+   {
+    "player_id": 4084,
+    "name": "Dustin Sleva",
+    "team": "ZAL",
+    "pos": "F",
+    "price": 6.2,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 7.988289465719519,
+    "p_play": 0.9597511180199508
+   },
+   {
+    "player_id": 4005,
+    "name": "Edwin Jackson",
+    "team": "ASV",
+    "pos": "F",
+    "price": 4.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 4.508907869683241,
+    "p_play": 0.8812040880957822
+   },
+   {
+    "player_id": 3973,
+    "name": "Joel Parra",
+    "team": "BAR",
+    "pos": "F",
+    "price": 8.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 8.717442151403445,
+    "p_play": 0.95712739051393
+   },
+   {
+    "player_id": 11521,
+    "name": "Marc-owen Fodzo Dada",
+    "team": "ASV",
+    "pos": "G",
+    "price": 5.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 8.413562197426861,
+    "p_play": 0.9657808627911835
+   },
+   {
+    "player_id": 7346,
+    "name": "Zacharie Perrin",
+    "team": "KBA",
+    "pos": "C",
+    "price": 8.9,
+    "role": "sixth",
+    "captain": false,
+    "exp_pts": 12.046122508401915,
+    "p_play": 0.9538078815504896
+   },
+   {
+    "player_id": 4094,
+    "name": "Kenan Kamenjas",
+    "team": "KBA",
+    "pos": "C",
+    "price": 6.5,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 11.683995995299266,
+    "p_play": 0.9502231838061177
+   },
+   {
+    "player_id": 7201,
+    "name": "Dwayne Bacon",
+    "team": "DUB",
+    "pos": "F",
+    "price": 14.4,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 16.745015841863353,
+    "p_play": 0.9131564981256526
+   },
+   {
+    "player_id": 3903,
+    "name": "Elijah Bryant",
+    "team": "HTA",
+    "pos": "G",
+    "price": 17.4,
+    "role": "starter",
+    "captain": true,
+    "exp_pts": 21.269228342189372,
+    "p_play": 0.9496947679969869
+   },
+   {
+    "player_id": 7193,
+    "name": "Vasilije Micic",
+    "team": "HTA",
+    "pos": "G",
+    "price": 12.1,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 17.915016007696195,
+    "p_play": 0.972836627064115
+   },
+   {
+    "player_id": 3851,
+    "name": "Andres Feliz",
+    "team": "RMB",
+    "pos": "G",
+    "price": 10.0,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 13.022039111315362,
+    "p_play": 0.9419524413586609
+   }
+  ],
+  "coach": {
+   "player_id": 4172,
+   "name": "Dimitris Itoudis",
+   "team": "HTA",
+   "price": 6.4,
+   "exp_pts": 12.062461120911689
+  }
+ },
+ "season": 2026,
+ "matchday": 16,
+ "generated_utc": "2026-12-09T03:43:10.291103+00:00",
+ "deadline_utc": "2026-12-10T17:45:00+00:00",
+ "budget": 100.0,
+ "cost": 100.0,
+ "expected_total": 145.48534192764404,
+ "squad": [
+  {
+   "player_id": 8644,
+   "name": "Stefan Joksimovic",
+   "team": "KBA",
+   "pos": "F",
+   "price": 5.1,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 5.983645179628122,
+   "p_play": 0.9049133284889721
+  },
+  {
+   "player_id": 4005,
+   "name": "Edwin Jackson",
+   "team": "ASV",
+   "pos": "F",
+   "price": 4.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.508907869683241,
+   "p_play": 0.8812040880957822
+  },
+  {
+   "player_id": 3933,
+   "name": "Leopold Cavaliere",
+   "team": "PBB",
+   "pos": "F",
+   "price": 4.1,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 3.802023745066615,
+   "p_play": 0.9236310650380233
+  },
+  {
+   "player_id": 11521,
+   "name": "Marc-owen Fodzo Dada",
+   "team": "ASV",
+   "pos": "G",
+   "price": 5.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 8.413562197426861,
+   "p_play": 0.9657808627911835
+  },
+  {
+   "player_id": 4094,
+   "name": "Kenan Kamenjas",
+   "team": "KBA",
+   "pos": "C",
+   "price": 6.5,
+   "role": "sixth",
+   "captain": false,
+   "exp_pts": 11.683995995299266,
+   "p_play": 0.9502231838061177
+  },
+  {
+   "player_id": 3843,
+   "name": "Moses Wright",
+   "team": "MIL",
+   "pos": "C",
+   "price": 15.5,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 20.04961407490568,
+   "p_play": 0.9567536088840937
+  },
+  {
+   "player_id": 7201,
+   "name": "Dwayne Bacon",
+   "team": "DUB",
+   "pos": "F",
+   "price": 14.4,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 16.745015841863353,
+   "p_play": 0.9131564981256526
+  },
+  {
+   "player_id": 3903,
+   "name": "Elijah Bryant",
+   "team": "HTA",
+   "pos": "G",
+   "price": 17.4,
+   "role": "starter",
+   "captain": true,
+   "exp_pts": 21.269228342189372,
+   "p_play": 0.9496947679969869
+  },
+  {
+   "player_id": 4675,
+   "name": "Antonio Blakeney",
+   "team": "HTA",
+   "pos": "G",
+   "price": 9.5,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 13.136712706686717,
+   "p_play": 0.9659952993362743
+  },
+  {
+   "player_id": 7193,
+   "name": "Vasilije Micic",
+   "team": "HTA",
+   "pos": "G",
+   "price": 12.1,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 17.915016007696195,
+   "p_play": 0.972836627064115
+  }
+ ],
+ "coach": {
+  "player_id": 4172,
+  "name": "Dimitris Itoudis",
+  "team": "HTA",
+  "price": 6.4,
+  "exp_pts": 12.062461120911689
+ },
+ "notes": [
+  "43 players have not played a EuroLeague game this season (13 of them not mapped to EuroLeague ids): debut average 5.1 pts \u00d7 P(plays) 0.25 unless you override",
+  "Box scores through 2026-12-04; app line-ups fetched 2026-12-09 03:43 UTC"
+ ],
+ "trades": {
+  "out": [
+   "Duane Washington",
+   "Georgios Bartzokas",
+   "Sasha Vezenkov",
+   "Clement Frisch"
+  ],
+  "in": [
+   "Dwayne Bacon",
+   "Dimitris Itoudis",
+   "Joel Parra",
+   "Elijah Bryant"
+  ],
+  "gain": 21.60110592531875
+ },
+ "dry_run": "Round 16, re-run on Wed 9 Dec 03:45 UTC with Aliou Diarra OUT and Azuolas Tubelis DOUBTFUL (30%). Trades from your Round 15 squad (4 trades, 0.5 credits in the bank)."
+}
