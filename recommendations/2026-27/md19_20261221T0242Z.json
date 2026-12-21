@@ -1,0 +1,273 @@
+{
+ "my_squad": {
+  "expected_total": 144.48702313195028,
+  "cost": 103.69999999999999,
+  "squad": [
+   {
+    "player_id": 4094,
+    "name": "Kenan Kamenjas",
+    "team": "KBA",
+    "pos": "C",
+    "price": 7.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 9.336452665587702,
+    "p_play": 0.9379789967982837
+   },
+   {
+    "player_id": 8644,
+    "name": "Stefan Joksimovic",
+    "team": "KBA",
+    "pos": "F",
+    "price": 5.2,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 5.883900119073252,
+    "p_play": 0.9174679467394973
+   },
+   {
+    "player_id": 11521,
+    "name": "Marc-owen Fodzo Dada",
+    "team": "ASV",
+    "pos": "G",
+    "price": 4.9,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 5.868038978378307,
+    "p_play": 0.9215449042820762
+   },
+   {
+    "player_id": 11496,
+    "name": "Andrej Bjelic",
+    "team": "CZV",
+    "pos": "G",
+    "price": 4.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 4.662887093456756,
+    "p_play": 0.8048313895732149
+   },
+   {
+    "player_id": 11501,
+    "name": "Tyrese Martin",
+    "team": "BAR",
+    "pos": "F",
+    "price": 8.2,
+    "role": "sixth",
+    "captain": false,
+    "exp_pts": 10.86163833385205,
+    "p_play": 0.9612337887445582
+   },
+   {
+    "player_id": 3843,
+    "name": "Moses Wright",
+    "team": "MIL",
+    "pos": "C",
+    "price": 17.3,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 22.128841086957816,
+    "p_play": 0.9690562419499966
+   },
+   {
+    "player_id": 3973,
+    "name": "Joel Parra",
+    "team": "BAR",
+    "pos": "F",
+    "price": 8.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 12.159451246960197,
+    "p_play": 0.9679411739114943
+   },
+   {
+    "player_id": 3766,
+    "name": "Sasha Vezenkov",
+    "team": "OLY",
+    "pos": "F",
+    "price": 19.7,
+    "role": "starter",
+    "captain": true,
+    "exp_pts": 22.99002675365767,
+    "p_play": 0.95907295995217
+   },
+   {
+    "player_id": 7202,
+    "name": "Justin Robinson",
+    "team": "BAR",
+    "pos": "G",
+    "price": 11.9,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 15.799141266460605,
+    "p_play": 0.9755888691843917
+   },
+   {
+    "player_id": 3851,
+    "name": "Andres Feliz",
+    "team": "RMB",
+    "pos": "G",
+    "price": 10.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 14.073862867600589,
+    "p_play": 0.9445922419476188
+   }
+  ],
+  "coach": {
+   "player_id": 3938,
+   "name": "Ibon Navarro",
+   "team": "CZV",
+   "price": 7.1,
+   "exp_pts": 10.60839539455568
+  }
+ },
+ "season": 2026,
+ "matchday": 19,
+ "generated_utc": "2026-12-21T02:42:36.536735+00:00",
+ "deadline_utc": "2026-12-22T17:00:00+00:00",
+ "budget": 100.0,
+ "cost": 99.99999999999999,
+ "expected_total": 141.08024421907365,
+ "squad": [
+  {
+   "player_id": 3984,
+   "name": "Sertac Sanli",
+   "team": "FBT",
+   "pos": "C",
+   "price": 4.3,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 3.991300939637349,
+   "p_play": 0.8345812078649452
+  },
+  {
+   "player_id": 4012,
+   "name": "Giampaolo Ricci",
+   "team": "MIL",
+   "pos": "F",
+   "price": 4.3,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.696655164391514,
+   "p_play": 0.8920292096294025
+  },
+  {
+   "player_id": 11521,
+   "name": "Marc-owen Fodzo Dada",
+   "team": "ASV",
+   "pos": "G",
+   "price": 4.9,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 5.868038978378307,
+   "p_play": 0.9215449042820762
+  },
+  {
+   "player_id": 11496,
+   "name": "Andrej Bjelic",
+   "team": "CZV",
+   "pos": "G",
+   "price": 4.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.662887093456756,
+   "p_play": 0.8048313895732149
+  },
+  {
+   "player_id": 3973,
+   "name": "Joel Parra",
+   "team": "BAR",
+   "pos": "F",
+   "price": 8.2,
+   "role": "sixth",
+   "captain": false,
+   "exp_pts": 12.159451246960197,
+   "p_play": 0.9679411739114943
+  },
+  {
+   "player_id": 3843,
+   "name": "Moses Wright",
+   "team": "MIL",
+   "pos": "C",
+   "price": 17.3,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 22.128841086957816,
+   "p_play": 0.9690562419499966
+  },
+  {
+   "player_id": 11501,
+   "name": "Tyrese Martin",
+   "team": "BAR",
+   "pos": "F",
+   "price": 8.2,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 10.86163833385205,
+   "p_play": 0.9612337887445582
+  },
+  {
+   "player_id": 3766,
+   "name": "Sasha Vezenkov",
+   "team": "OLY",
+   "pos": "F",
+   "price": 19.7,
+   "role": "starter",
+   "captain": true,
+   "exp_pts": 22.99002675365767,
+   "p_play": 0.95907295995217
+  },
+  {
+   "player_id": 4360,
+   "name": "Evan Fournier",
+   "team": "OLY",
+   "pos": "G",
+   "price": 11.8,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 15.6585606939,
+   "p_play": 0.9716967967342984
+  },
+  {
+   "player_id": 3851,
+   "name": "Andres Feliz",
+   "team": "RMB",
+   "pos": "G",
+   "price": 10.2,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 14.073862867600589,
+   "p_play": 0.9445922419476188
+  }
+ ],
+ "coach": {
+  "player_id": 3938,
+  "name": "Ibon Navarro",
+  "team": "CZV",
+  "price": 7.1,
+  "exp_pts": 10.60839539455568
+ },
+ "notes": [
+  "40 players have not played a EuroLeague game this season (12 of them not mapped to EuroLeague ids): debut average 5.1 pts \u00d7 P(plays) 0.25 unless you override",
+  "Box scores through 2026-12-18; app line-ups fetched 2026-12-21 02:42 UTC"
+ ],
+ "trades": {
+  "out": [
+   "Will Clyburn",
+   "Zacharie Perrin",
+   "Dustin Sleva",
+   "Saras Jasikevicius",
+   "Elijah Bryant"
+  ],
+  "in": [
+   "Ibon Navarro",
+   "Moses Wright",
+   "Andrej Bjelic",
+   "Tyrese Martin",
+   "Sasha Vezenkov"
+  ],
+  "gain": 23.610542822552716
+ },
+ "dry_run": "Round 19, run Mon 21 Dec 02:45 UTC during the unlimited trade window. Rebuilt from your Round 18 squad (2.0 credits in the bank)."
+}
