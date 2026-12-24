@@ -16,7 +16,8 @@ Per-player detail is in `recommendations/2026-27/tracking.md`.
 | 19 | 144.5 | 126.8 | 297.2 | 42.7 | 125.8 | Navarro 10.6 → +10 | Vezenkov 23.0 → 23.1 |
 | **Avg** | **145.6** | **129.2** | 292.7 | **44.3** | **139.0** (47.8%) | 13.5 → 8.3 | 22.0 → 24.7 |
 
-Backtest reference for this season (rounds 1–13, best 11, no injury news): 145.1 points, 49.7%.
+Backtest reference for this season (best 11, no injury news): 145.1 points, 49.7% over rounds
+1–13; 143.6 points, 49.2% over rounds 2–19 in the 24 Dec re-run.
 The fresh best 11 (139.0, 47.8%) is in line with that. The trade-limited squad trails it by about
 10 points a round. Round 19 was an unlimited window and the two were level (126.8 vs 125.8).
 
@@ -79,6 +80,8 @@ The fresh best 11 (139.0, 47.8%) is in line with that. The trade-limited squad t
 
 ## Changes worth making (in order)
 
+Items 1 and 2 were built and tested on 24 Dec; see "Follow-up" below.
+
 1. **Blend the price into the forecast.** Shrink expected points toward what the price implies,
    so the expected totals stop overshooting. Then test on 19 rounds whether it also improves the
    picks: in the 13-round backtest it did not add points (140.6 vs 142.2).
@@ -89,3 +92,42 @@ The fresh best 11 (139.0, 47.8%) is in line with that. The trade-limited squad t
 5. **Score a naive baseline live** (season-average squad) in `tracking.md`, so "does the model
    beat simple" is measured live and not only in the backtest.
 6. **Multi-round lookahead for trades** (from the design doc's backlog).
+
+## Follow-up (24 Dec): what the two fixes did
+
+Both fixes are in `src/elfantasy/models/calibration.py` and were tested four ways on 2026-27.
+Numbers are points per round against the uncalibrated model; ± is the standard error of the
+paired difference.
+
+| | Full backtest R2–19 | Players only R2–13 | Players only R14–19 | Live replays R14–19 |
+|---|---:|---:|---:|---:|
+| Falling-minutes haircut, every role | −4.0 | +13.4 ± 6.4 | +4.3 ± 4.4 | +17.2 ± 9.2 |
+| Price blend | 0.0 | +2.5 ± 3.9 | −4.8 ± 2.0 | −6.1 ± 6.8 |
+| Blend + haircut vs haircut alone | +3.3 | −4.0 | +5.4 | −4.5 |
+| Haircut, bench only | −4.3 | | | −10.2 ± 6.8 |
+
+- **Full backtest:** `docs/backtest_models.md`, with coaches and real coach prices.
+- **Players only:** the same predictions with the coach left out.
+- **Live replays:** each round replayed from its last pre-deadline snapshot, including the
+  app's availability flags.
+
+Calibration (actual − expected per round, 2026-27):
+
+| | Players only R2–13 | Players only R14–19 | Live replays R14–19 |
+|---|---:|---:|---:|
+| Uncalibrated | −19.8 | −18.2 | −1.6 |
+| Haircut | −1.4 | −8.3 | +20.7 |
+| Blend | −3.5 | −8.6 | +5.7 |
+| Blend + haircut | +7.5 | +10.8 | +28.9 |
+
+**Decision.** The haircut (every role) is on by default. It was positive in three of four tests
+this season and neutral in 2023–25 (+1.9, −1.1, −0.3), and it also removes most of the
+over-optimism. Its ramp was read off the same picks, so part of this is in-sample; keep
+watching it in `tracking.md`.
+
+The price blend stays available (`price_blend=True`, `--price-blend`, notebook `PRICE_BLEND`)
+but is off: it adds no points, and on top of the haircut it double-corrects the expected totals.
+
+The bench-only haircut was worse in every test. It pushes falling-minutes players into the
+starting five, where their over-forecast counts double. It remains an option (`haircut="bench"`).
+

@@ -202,6 +202,7 @@ def write_report(res: dict, path: Path) -> str:
     cur = m[m["season"] == PRICE_SEASON].set_index("method")[["n", "MAE", "RMSE", "spearman_per_round"]]
 
     sim = res["sim"]
+    last_round = int(sim.loc[sim["season"] == PRICE_SEASON, "round"].max())
     tot = sim.groupby(["season", "pool", "method"])["points"].agg(["mean", "count"]).reset_index()
     oracle = tot[tot["method"] == "oracle"].set_index("season")["mean"]
     tot["pct_of_hindsight"] = 100 * tot["mean"] / tot["season"].map(oracle)
@@ -225,7 +226,7 @@ def write_report(res: dict, path: Path) -> str:
         "",
         "## Player points (players who played)",
         "",
-        "Held-out seasons (2024-25, 2025-26, 2026-27 R2-R13), methods available in all of them:",
+        f"Held-out seasons (2024-25, 2025-26, 2026-27 R2-R{last_round}), methods available in all of them:",
         "",
         _md(overall),
         "",
@@ -260,7 +261,7 @@ def write_report(res: dict, path: Path) -> str:
         "",
         "## Synthetic prices",
         "",
-        "Price model fitted on 2026-27 rounds 2-9, tested on rounds 10-13:",
+        f"Price model fitted on 2026-27 rounds 2-9, tested on rounds 10-{last_round}:",
         "",
         _md(res["price_check"].to_frame("value")),
         "",

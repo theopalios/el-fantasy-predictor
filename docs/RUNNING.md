@@ -153,8 +153,8 @@ python -m elfantasy.weekly --matchday 15 --budget 101.4 --out "Mike James" --dou
 `--out`, `--doubtful`, `--probable`, `--exclude` and `--lock` can be repeated. `--exclude` and
 `--lock` also accept coaches. For roster trades, use the notebook or ask Claude.
 
-Calibration is on by default. To compare with the uncalibrated model, use `--no-price-blend`
-and `--haircut off` (`--haircut bench` applies the falling-minutes haircut to the bench role only).
+The falling-minutes haircut is on by default (`--haircut off` to compare without it, `--haircut bench`
+for the bench role only). `--price-blend` also blends the model with the app's price.
 
 ### 3.4 After the round
 
@@ -205,8 +205,8 @@ Saved replays are scored by `python -m elfantasy.evaluate` like any other recomm
 | `BANK` | `0.0` | Unspent credits (roster mode). |
 | `MAX_TRADES` | `4` | Trades allowed this round (the coach counts as one). Use 11 in an unlimited window. A trade is only suggested if it gains at least 1 expected point. |
 | `SAVE` | `True` | Save the result to `recommendations/` (set `False` for test runs). |
-| `PRICE_BLEND` | `True` | Blend the model's points-if-he-plays with the app's price, fitted on this season's earlier rounds. It stops the expected totals from overshooting (see `docs/live_review_r14_r19.md`). Adds about 20 seconds. |
-| `HAIRCUT` | `'all'` | Falling-minutes haircut: players whose last 3 games are below their 10-game minutes average lose up to 25% of their expected points. `'bench'` = bench role only, `'off'` = none. |
+| `PRICE_BLEND` | `False` | Blend the model's points-if-he-plays with the app's price, fitted on this season's earlier rounds. On its own it fixes over-optimistic expected totals; on top of the haircut it makes them too pessimistic and adds no points, so it is off (see `docs/live_review_r14_r19.md`). Adds about 20 seconds. |
+| `HAIRCUT` | `'all'` | Minutes-trend haircut on expected points: × 1.0 if his last 3 games' minutes are 10%+ above his 10-game average, about × 0.93 if steady, down to × 0.75 if they fell by a quarter or more. `'bench'` = bench role only, `'off'` = none. |
 
 Names can be full names or any unique part ("Vezenkov"). If a name matches several players, you
 get an error listing them.
@@ -219,9 +219,9 @@ get an error listing them.
 |---|---|
 | `role` | Fantasy role. `starter (C)` = captain (double points). The sixth man also scores full points. Bench = half. |
 | `exp_pts` | Expected fantasy points = P(plays) × points if he plays × reliability. **This is what the optimizer maximizes.** |
-| `pts_if_plays` | Points if he plays (includes the team-win bonus on average): the player model blended with the app's price. |
+| `pts_if_plays` | Points if he plays (includes the team-win bonus on average). With `PRICE_BLEND` on, blended with the app's price. |
 | `p_play` | Probability he plays: your override > the app's probability > our availability model (details in `docs/design.md` §6.2). |
-| `reliability` | Falling-minutes haircut factor (1.0 = steady or rising minutes, down to 0.75). `exp_pts` already includes it. |
+| `reliability` | Minutes-trend factor: 1.0 = rising minutes, about 0.93 = steady, down to 0.75 = sharply falling. `exp_pts` already includes it. |
 | `real_lineup` | The app's projected real-life line-up: starter / bench / out. Not the fantasy role. |
 | `pts_per_credit` | Expected points per credit; high = good value. |
 | Coaches `p_win`, `exp_pts` | Win probability and expected coach points from the game model (margin buckets: +25 … −20). |
@@ -236,7 +236,8 @@ doubled. The tool applies this automatically and adds a note.
 
 **Expectations:** a single game is noisy (an average error of about 6 points per player). The
 model's edge shows over many rounds. In the backtest (4 seasons, no injury news) it scored about
-149 points per round, against 136 for the best simple method.
+145 points per round, against 131 for the best simple method. Live (R14-R19) the followed squad
+averaged 129 points a round and a fresh best 11 139; see `recommendations/<season>/tracking.md`.
 
 ---
 

@@ -8,10 +8,11 @@ PriceBlend
     2 points each until the price was used.
 
 minutes_reliability
-    Haircut for players whose minutes are falling (last 3 games below their last-10 average).
-    In the 2023-2026 backtest, picked players with falling minutes delivered about 76% (bench)
-    and 83% (starters) of their forecast; players with steady or rising minutes delivered all
-    of it. The ramp below reproduces those bucket averages.
+    Haircut by minutes trend, r = last-3-games minutes / last-10 average: factor 1.0 at
+    r >= 1.10 (rising), about 0.93 at r = 1.0 (steady), 0.75 at r <= 0.75 (falling), linear in
+    between. In the 2023-2026 backtest, picked bench players delivered 77% of their forecast
+    with r in 0.75-0.9, 94% with r in 0.9-1.1 and 106% above 1.1 (starters: 83%, 99%, 111%).
+    The ramp reproduces the bench averages.
 """
 
 from __future__ import annotations
@@ -102,7 +103,7 @@ def in_season_predictions(train: pd.DataFrame, rows: pd.DataFrame, season: int, 
 
 
 def minutes_reliability(min_l3, min_l10) -> np.ndarray:
-    """1.0 for steady or rising minutes, down to RELIABILITY_FLOOR for sharply falling minutes.
+    """1.0 for rising minutes (r >= 1.10), about 0.93 for steady ones, down to RELIABILITY_FLOOR.
     Missing history -> 1.0 (availability already handles players without games)."""
     r = np.asarray(min_l3, dtype=float) / np.clip(np.asarray(min_l10, dtype=float), MIN_L10_FLOOR, None)
     lo, hi = RELIABILITY_RAMP

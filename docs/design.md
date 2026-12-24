@@ -359,6 +359,36 @@ The prior is, in order of preference:
 
 If the model does not clearly beat (2) and (3) in the backtest, it does not ship.
 
+### 6.6 Calibration (added 24 Dec 2026)
+
+Six live rounds showed the expected totals running about 16 points a round too high
+(`docs/live_review_r14_r19.md`). Two fixes, in `src/elfantasy/models/calibration.py`:
+
+* **Falling-minutes haircut (on by default, every role).** Expected points × a factor set
+  by r = last-3-games minutes / 10-game average: 1.0 at r ≥ 1.10 (rising), about 0.93 at
+  r = 1.0 (steady), 0.75 at r ≤ 0.75 (falling), linear in between. In the backtest, picked
+  bench players delivered 77% of their forecast with r in 0.75–0.9, 94% with r in 0.9–1.1 and
+  106% above 1.1 (starters: 83%, 99%, 111%); the ramp reproduces the bench averages. Applying it
+  to the bench only was worse in every test: it pushes those players into the starting five,
+  where an over-forecast counts double.
+* **Price blend (optional, off by default).** Points if he plays = a + b·model + c·price,
+  fitted on this season's earlier rounds with walk-forward predictions; off until 600
+  player-games exist. In 2026-27, c ≈ 0.3 and b ≈ 0.7. On its own it fixes the players'
+  over-optimism (−17 → 0 points a round), but it adds no points, and on top of the haircut it
+  makes the expected totals too pessimistic (+7 to +29 a round).
+
+Effect on points, 2026-27 (best 11; ± is the standard error of the paired difference):
+
+| vs the uncalibrated model | Full backtest R2-19 | Players only R2-13 | Players only R14-19 | Live replays R14-19 |
+|---|---:|---:|---:|---:|
+| Haircut, every role | −4.0 | +13.4 ± 6.4 | +4.3 ± 4.4 | +17.2 ± 9.2 |
+| Price blend | 0.0 | +2.5 ± 3.9 | −4.8 ± 2.0 | −6.1 ± 6.8 |
+| Haircut, bench only | −4.3 | | | −10.2 ± 6.8 |
+
+In 2023-25 (synthetic prices) the haircut is neutral (+1.9, −1.1, −0.3). Its ramp was read
+off the 2023-2026 picks, so these numbers are partly in-sample. Keep watching it in
+`tracking.md`; switch it off with `haircut="off"` if it stops paying.
+
 ---
 
 ## 7. Optimizer (integer linear program)
@@ -531,7 +561,7 @@ data/                      # gitignored: raw API cache + processed parquet (rebu
 | M0 | **Fantasy snapshot collector** running every round | **Done.** First snapshot taken for R14. Automated with GitHub Actions (`.github/workflows/snapshot.yml`), daily at 10:41 and 14:41 UTC; unchanged snapshots are not saved. |
 | M1 | Data layer | **Built**: EuroLeague 2016-17 → now, current-season fantasy tables, team/player id maps, verified scoring |
 | M2 | Features + baselines + backtest harness | **Done** (see [backtest_baselines.md](backtest_baselines.md)). 118-column feature frame, leakage-tested. Bar to beat: MAE 5.95, within-round Spearman 0.46 (2023-26), and ~135 pts/round in the 2026-27 best-11 simulation (46% of hindsight). |
-| M3 | Game model, player model, availability rules, ILP (both modes) | **Done** (see [backtest_models.md](backtest_models.md); numbers corrected after the 24 Nov review). Held-out player model: MAE 5.85 vs 5.99 (EWMA), ranking 0.50 vs 0.47, better in every season. Best-11 simulation over 4 seasons with no injury news: **149 pts/round (model × availability) vs 136 for the best baseline**, better in every season including 2026-27 with real prices. The availability model's own share is +1.8 pts/round; an earlier +7.7 came from a leak. Blending in the app's price did not help, so it is not used. |
+| M3 | Game model, player model, availability rules, ILP (both modes) | **Done** (see [backtest_models.md](backtest_models.md); numbers corrected after the 24 Nov review). Held-out player model: MAE 5.84 vs 5.97 (EWMA), ranking 0.50 vs 0.47, better in every season. Best-11 simulation over 4 seasons with no injury news (re-run 24 Dec with 2026-27 rounds 2-19): **145 pts/round (model × availability) vs 131 for the best baseline**, better in every season including 2026-27 with real prices. The 2023-25 numbers moved from the first run (149 vs 136) because their synthetic prices are refitted on 2026-27's real prices. The availability model's own share is now about 0 (+1.8 in the first run; an earlier +7.7 came from a leak). Calibration added 24 Dec: see §6.6. |
 | M4 | Weekly notebook live | **Done.** `notebooks/weekly_picks.ipynb` and `python -m elfantasy.weekly`, ~1 min per run. Dry run for R15 saved in `recommendations/2026-27/`. The first real run is R15 (Thu 3 Dec, after the 14:41 UTC snapshot). The unlimited window after R18 (19–22 Dec) is the first chance to rebuild a whole squad into the recommended 11. |
 | v2 | Learned availability, minutes × rate split, lookahead H>1, market features, fatigue/travel, domestic leagues | Each addition kept only if it improves the season simulation |
 
@@ -560,6 +590,12 @@ Not changed (documented caveats):
 * Postponed games are scored in their nominal round in the backtest (a handful of games).
 * Synthetic prices for 2023-24 to 2025-26 are fitted from form features. The 2026-27 season
   with real prices shows the same edge, which suggests this does not drive the result.
+
+### 13.1 Live review (24 Dec 2026)
+
+After six live rounds (R14-R19): 129.2 points a round for the followed squad (44.3% of
+hindsight), 139.0 for a fresh best 11 (47.8%), against 145.6 expected. Findings and the
+calibration they led to are in `docs/live_review_r14_r19.md` and §6.6.
 
 ## 14. Open questions
 

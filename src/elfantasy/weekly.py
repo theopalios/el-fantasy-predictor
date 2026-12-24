@@ -10,9 +10,9 @@
 Pipeline: the app's line-ups for the round (price, fantasy position, P(plays)) -> features as
 of now -> player, availability and game models trained on all history -> expected fantasy
 points -> best squad under the rules. Availability: your overrides > the app's P(plays) >
-our availability model. Calibration (models/calibration.py): points if he plays are blended
-with the app's price (fitted on this season's earlier rounds), and players whose minutes are
-falling get a haircut of up to 25%.
+our availability model. Calibration (models/calibration.py): expected points × a minutes-trend
+factor (1.0 for rising minutes, about 0.93 for steady, down to 0.75 for falling). Optional: blend points-if-he-plays with the app's price
+(off by default: on top of the haircut it made the expected totals too pessimistic).
 """
 
 from __future__ import annotations
@@ -328,7 +328,7 @@ def recommend(
     refresh: bool = False,
     snapshot: str | Path | None = None,
     as_of: pd.Timestamp | None = None,
-    price_blend: bool = True,
+    price_blend: bool = False,
     haircut: str = "all",
 ) -> Recommendation:
     """`snapshot`: replay a past round from a saved pre-deadline snapshot (its line-ups and
@@ -518,10 +518,10 @@ def recommend(
         players["exp_pts"] *= players["reliability"]
     players["exp_bench"] = players["exp_pts"] * (players["reliability"] if haircut == "bench" else 1.0)
     if haircut != "off":
-        cut = players[(players["reliability"] < 0.97) & (players["exp_pts"] >= 5)]
+        cut = players[(players["reliability"] <= 0.86) & (players["exp_pts"] >= 5)]   # minutes down 10%+
         if len(cut):
-            notes.append(f"Falling-minutes haircut ({'bench role only' if haircut == 'bench' else 'every role'}) "
-                         f"on {len(cut)} players with 5+ expected points, e.g. "
+            notes.append(f"Falling-minutes haircut ({'bench role only' if haircut == 'bench' else 'every role'}): "
+                         f"{len(cut)} players with 5+ expected points have falling minutes, e.g. "
                          + ", ".join(f"{r['name']} x{r['reliability']:.2f}"
                                      for _, r in cut.sort_values("exp_pts", ascending=False).head(4).iterrows()))
     players["captain_ok"] = True
@@ -624,7 +624,8 @@ def main() -> None:
     ap.add_argument("--refresh", action="store_true", help="fetch new box scores and player list first")
     ap.add_argument("--snapshot", default=None, help="replay a past round from a saved snapshot (.json.gz)")
     ap.add_argument("--save", action="store_true", help="write the markdown to recommendations/")
-    ap.add_argument("--no-price-blend", action="store_true", help="use the raw model, without the app's price")
+    ap.add_argument("--price-blend", action="store_true",
+                    help="blend the model with the app's price (off by default, see docs/live_review_r14_r19.md)")
     ap.add_argument("--haircut", choices=HAIRCUT_MODES, default="all",
                     help="falling-minutes haircut: every role (default), bench role only, or off")
     args = ap.parse_args()
@@ -634,7 +635,7 @@ def main() -> None:
     try:
         rec = recommend(matchday=args.matchday, budget=args.budget, overrides=overrides,
                         excluded=args.exclude, locked=args.lock, refresh=args.refresh,
-                        snapshot=args.snapshot, price_blend=not args.no_price_blend, haircut=args.haircut)
+                        snapshot=args.snapshot, price_blend=args.price_blend, haircut=args.haircut)
     except (ValueError, KeyError) as exc:
         raise SystemExit(f"error: {exc}")
     print(rec.to_markdown())

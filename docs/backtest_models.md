@@ -7,22 +7,22 @@ are held out.
 
 ## Player points (players who played)
 
-Held-out seasons (2024-25, 2025-26, 2026-27 R2-R13), methods available in all of them:
+Held-out seasons (2024-25, 2025-26, 2026-27 R2-R19), methods available in all of them:
 
 | method     |         n |   MAE |   RMSE |   spearman |
 |:-----------|----------:|------:|-------:|-----------:|
-| ewma       | 17140.000 | 5.990 |  7.709 |      0.469 |
-| model      | 17140.000 | 5.846 |  7.484 |      0.503 |
-| season_avg | 17140.000 | 6.069 |  7.850 |      0.461 |
+| ewma       | 18481.000 | 5.974 |  7.685 |      0.469 |
+| model      | 18481.000 | 5.835 |  7.464 |      0.502 |
+| season_avg | 18481.000 | 6.053 |  7.823 |      0.460 |
 
 2026-27 only (same rows for every method, including the price blend):
 
 | method      |        n |   MAE |   RMSE |   spearman_per_round |
 |:------------|---------:|------:|-------:|---------------------:|
-| season_avg  | 2703.000 | 6.359 |  8.162 |                0.360 |
-| ewma        | 2703.000 | 6.190 |  7.898 |                0.376 |
-| model       | 2703.000 | 5.977 |  7.559 |                0.422 |
-| model_price | 2691.000 | 5.949 |  7.545 |                0.418 |
+| season_avg  | 4044.000 | 6.188 |  7.940 |                0.389 |
+| ewma        | 4044.000 | 6.049 |  7.725 |                0.404 |
+| model       | 4044.000 | 5.884 |  7.457 |                0.442 |
+| model_price | 4044.000 | 5.865 |  7.449 |                0.441 |
 
 Per season:
 
@@ -30,19 +30,41 @@ Per season:
 |:----------------------|---------:|------:|-------:|-------:|---------------------:|
 | (2023, 'season_avg')  | 6435.000 | 5.903 |  7.675 | -0.096 |                0.489 |
 | (2023, 'ewma')        | 6435.000 | 5.828 |  7.529 | -0.013 |                0.500 |
-| (2023, 'model')       | 6435.000 | 5.677 |  7.297 |  0.065 |                0.532 |
+| (2023, 'model')       | 6435.000 | 5.677 |  7.295 |  0.069 |                0.532 |
 | (2024, 'season_avg')  | 6402.000 | 5.932 |  7.658 | -0.339 |                0.492 |
 | (2024, 'ewma')        | 6402.000 | 5.873 |  7.546 | -0.187 |                0.499 |
-| (2024, 'model')       | 6402.000 | 5.755 |  7.361 | -0.076 |                0.529 |
+| (2024, 'model')       | 6402.000 | 5.754 |  7.359 | -0.079 |                0.529 |
 | (2025, 'season_avg')  | 8035.000 | 6.081 |  7.893 | -0.127 |                0.471 |
 | (2025, 'ewma')        | 8035.000 | 6.017 |  7.773 | -0.033 |                0.476 |
-| (2025, 'model')       | 8035.000 | 5.876 |  7.554 |  0.160 |                0.509 |
-| (2026, 'season_avg')  | 2703.000 | 6.359 |  8.162 | -0.088 |                0.360 |
-| (2026, 'ewma')        | 2703.000 | 6.190 |  7.898 |  0.134 |                0.376 |
-| (2026, 'model')       | 2703.000 | 5.977 |  7.559 |  0.310 |                0.422 |
-| (2026, 'model_price') | 2691.000 | 5.949 |  7.545 | -0.012 |                0.418 |
+| (2025, 'model')       | 8035.000 | 5.875 |  7.550 |  0.157 |                0.509 |
+| (2026, 'season_avg')  | 4044.000 | 6.188 |  7.940 | -0.141 |                0.389 |
+| (2026, 'ewma')        | 4044.000 | 6.049 |  7.725 |  0.033 |                0.404 |
+| (2026, 'model')       | 4044.000 | 5.884 |  7.457 |  0.252 |                0.442 |
+| (2026, 'model_price') | 4044.000 | 5.865 |  7.449 | -0.083 |                0.441 |
 
-`model_price` (2026-27 only) blends the model with the app's price, refitted each round.
+`model_price` (2026-27 only) blends the model with the app's price, refitted each round on
+earlier rounds (`models/calibration.py`, off until 600 player-games are available):
+
+|   round |        n |       a |   b_model |   c_price |
+|--------:|---------:|--------:|----------:|----------:|
+|       2 |    0.000 | nan     |   nan     |   nan     |
+|       3 |  220.000 | nan     |   nan     |   nan     |
+|       4 |  441.000 | nan     |   nan     |   nan     |
+|       5 |  666.000 |  -1.380 |     0.519 |     0.594 |
+|       6 |  894.000 |  -1.204 |     0.524 |     0.572 |
+|       7 | 1117.000 |  -1.125 |     0.523 |     0.568 |
+|       8 | 1334.000 |  -0.871 |     0.545 |     0.520 |
+|       9 | 1559.000 |  -0.892 |     0.564 |     0.502 |
+|      10 | 1776.000 |  -0.708 |     0.580 |     0.471 |
+|      11 | 1995.000 |  -0.823 |     0.610 |     0.448 |
+|      12 | 2209.000 |  -0.564 |     0.636 |     0.397 |
+|      13 | 2430.000 |  -0.639 |     0.635 |     0.410 |
+|      14 | 2650.000 |  -0.385 |     0.662 |     0.356 |
+|      15 | 2867.000 |  -0.187 |     0.658 |     0.339 |
+|      16 | 3088.000 |  -0.244 |     0.684 |     0.317 |
+|      17 | 3310.000 |  -0.354 |     0.708 |     0.307 |
+|      18 | 3532.000 |  -0.441 |     0.727 |     0.296 |
+|      19 | 3750.000 |  -0.458 |     0.722 |     0.309 |
 
 ## Availability: P(plays | played the team's previous game)
 
@@ -55,7 +77,7 @@ the label; that was found in review on 24 Nov and fixed.
 |     2023 | 6427.000 |          0.892 |         0.085 |            0.097 |           0.297 |              0.344 |
 |     2024 | 6406.000 |          0.898 |         0.078 |            0.092 |           0.277 |              0.329 |
 |     2025 | 8036.000 |          0.897 |         0.081 |            0.093 |           0.284 |              0.332 |
-|     2026 | 2706.000 |          0.899 |         0.081 |            0.090 |           0.289 |              0.326 |
+|     2026 | 4046.000 |          0.898 |         0.084 |            0.092 |           0.297 |              0.330 |
 
 ## Game model: coach points and win probability
 
@@ -64,7 +86,7 @@ the label; that was found in review on 24 Nov and fixed.
 |     2023 | 331.000 |             9.389 |           9.647 |             0.203 |           0.208 |  11.836 |
 |     2024 | 330.000 |             9.613 |           9.856 |             0.217 |           0.222 |  11.806 |
 |     2025 | 402.000 |             9.665 |           9.981 |             0.222 |           0.229 |  11.814 |
-|     2026 | 130.000 |             9.799 |           9.762 |             0.225 |           0.220 |  11.794 |
+|     2026 | 190.000 |            10.064 |          10.039 |             0.228 |           0.225 |  11.794 |
 
 Margin model coefficients (points of expected margin per unit):
 
@@ -78,95 +100,129 @@ Margin model coefficients (points of expected margin per unit):
 
 ## Synthetic prices
 
-Price model fitted on 2026-27 rounds 2-9, tested on rounds 10-13:
+Price model fitted on 2026-27 rounds 2-9, tested on rounds 10-19:
 
-|             |   value |
-|:------------|--------:|
-| MAE_credits |   0.583 |
-| R2          |   0.921 |
-| n           | 984.000 |
+|             |    value |
+|:------------|---------:|
+| MAE_credits |    0.642 |
+| R2          |    0.914 |
+| n           | 2426.000 |
 
 ## Best-11 squad simulation (100 credits, actual points)
 
 `prev` = realistic pool (players who played their team's previous game; no injury news).
 `played` = known availability. `_avail` methods multiply by the availability model's
 P(plays). Coaches are picked with the game model for every method. 2023-24 to 2025-26 use
-synthetic prices, 2026-27 real ones.
+synthetic prices, 2026-27 real ones. `_hc` methods apply the falling-minutes haircut
+(`models/calibration.py`) to every player; `_hcbench` only to the bench role. The haircut's
+ramp was read off 2023-2026 picks, so its rows here are in-sample.
 
 Average points per round:
 
-|                               |   2023 |   2024 |   2025 |   2026 |
-|:------------------------------|-------:|-------:|-------:|-------:|
-| ('hindsight', 'oracle')       |  289.0 |  289.4 |  297.2 |  291.9 |
-| ('played', 'ewma')            |  126.7 |  155.4 |  134.4 |  122.2 |
-| ('played', 'model')           |  143.0 |  162.5 |  149.4 |  148.8 |
-| ('played', 'model_price')     |  nan   |  nan   |  nan   |  147.0 |
-| ('played', 'season_avg')      |  134.9 |  146.8 |  139.7 |  135.6 |
-| ('prev', 'ewma')              |  124.7 |  150.6 |  124.7 |  112.8 |
-| ('prev', 'model')             |  137.5 |  159.4 |  145.3 |  142.2 |
-| ('prev', 'model_avail')       |  141.1 |  158.5 |  147.5 |  145.1 |
-| ('prev', 'model_price')       |  nan   |  nan   |  nan   |  140.6 |
-| ('prev', 'model_price_avail') |  nan   |  nan   |  nan   |  137.1 |
-| ('prev', 'season_avg')        |  131.8 |  139.9 |  135.7 |  132.5 |
+|                                       |   2023 |   2024 |   2025 |   2026 |
+|:--------------------------------------|-------:|-------:|-------:|-------:|
+| ('hindsight', 'oracle')               |  289.3 |  289.7 |  297.3 |  292.1 |
+| ('played', 'ewma')                    |  123.6 |  154.5 |  128.4 |  138.0 |
+| ('played', 'model')                   |  143.5 |  159.1 |  147.6 |  151.8 |
+| ('played', 'model_price')             |  nan   |  nan   |  nan   |  152.9 |
+| ('played', 'season_avg')              |  128.5 |  144.9 |  141.1 |  140.3 |
+| ('prev', 'ewma')                      |  118.6 |  152.2 |  121.7 |  122.4 |
+| ('prev', 'model')                     |  139.3 |  155.8 |  141.5 |  144.4 |
+| ('prev', 'model_avail')               |  139.5 |  155.6 |  141.8 |  143.6 |
+| ('prev', 'model_avail_hc')            |  137.5 |  155.4 |  142.2 |  139.6 |
+| ('prev', 'model_avail_hcbench')       |  142.1 |  152.9 |  142.9 |  139.4 |
+| ('prev', 'model_price')               |  nan   |  nan   |  nan   |  141.8 |
+| ('prev', 'model_price_avail')         |  nan   |  nan   |  nan   |  143.6 |
+| ('prev', 'model_price_avail_hc')      |  nan   |  nan   |  nan   |  142.9 |
+| ('prev', 'model_price_avail_hcbench') |  nan   |  nan   |  nan   |  139.3 |
+| ('prev', 'season_avg')                |  123.6 |  136.4 |  132.6 |  131.7 |
 
 Share of the hindsight-optimal squad (%):
 
-|                               |   2023 |   2024 |   2025 |   2026 |
-|:------------------------------|-------:|-------:|-------:|-------:|
-| ('hindsight', 'oracle')       |  100.0 |  100.0 |  100.0 |  100.0 |
-| ('played', 'ewma')            |   43.8 |   53.7 |   45.2 |   41.9 |
-| ('played', 'model')           |   49.5 |   56.2 |   50.3 |   51.0 |
-| ('played', 'model_price')     |  nan   |  nan   |  nan   |   50.4 |
-| ('played', 'season_avg')      |   46.7 |   50.7 |   47.0 |   46.4 |
-| ('prev', 'ewma')              |   43.1 |   52.0 |   41.9 |   38.6 |
-| ('prev', 'model')             |   47.6 |   55.1 |   48.9 |   48.7 |
-| ('prev', 'model_avail')       |   48.8 |   54.8 |   49.6 |   49.7 |
-| ('prev', 'model_price')       |  nan   |  nan   |  nan   |   48.2 |
-| ('prev', 'model_price_avail') |  nan   |  nan   |  nan   |   47.0 |
-| ('prev', 'season_avg')        |   45.6 |   48.3 |   45.7 |   45.4 |
+|                                       |   2023 |   2024 |   2025 |   2026 |
+|:--------------------------------------|-------:|-------:|-------:|-------:|
+| ('hindsight', 'oracle')               |  100.0 |  100.0 |  100.0 |  100.0 |
+| ('played', 'ewma')                    |   42.7 |   53.3 |   43.2 |   47.2 |
+| ('played', 'model')                   |   49.6 |   54.9 |   49.6 |   51.9 |
+| ('played', 'model_price')             |  nan   |  nan   |  nan   |   52.3 |
+| ('played', 'season_avg')              |   44.4 |   50.0 |   47.5 |   48.0 |
+| ('prev', 'ewma')                      |   41.0 |   52.5 |   40.9 |   41.9 |
+| ('prev', 'model')                     |   48.1 |   53.8 |   47.6 |   49.4 |
+| ('prev', 'model_avail')               |   48.2 |   53.7 |   47.7 |   49.2 |
+| ('prev', 'model_avail_hc')            |   47.5 |   53.6 |   47.8 |   47.8 |
+| ('prev', 'model_avail_hcbench')       |   49.1 |   52.8 |   48.1 |   47.7 |
+| ('prev', 'model_price')               |  nan   |  nan   |  nan   |   48.5 |
+| ('prev', 'model_price_avail')         |  nan   |  nan   |  nan   |   49.2 |
+| ('prev', 'model_price_avail_hc')      |  nan   |  nan   |  nan   |   48.9 |
+| ('prev', 'model_price_avail_hcbench') |  nan   |  nan   |  nan   |   47.7 |
+| ('prev', 'season_avg')                |   42.7 |   47.1 |   44.6 |   45.1 |
 
 All seasons pooled:
 
-|                               |   avg_pts_per_round |   pct_of_hindsight |
-|:------------------------------|--------------------:|-------------------:|
-| ('hindsight', 'oracle')       |               292.1 |              100.0 |
-| ('played', 'ewma')            |               136.9 |               46.9 |
-| ('played', 'model')           |               151.3 |               51.8 |
-| ('played', 'model_price')     |               147.0 |               50.3 |
-| ('played', 'season_avg')      |               139.9 |               47.9 |
-| ('prev', 'ewma')              |               130.9 |               44.8 |
-| ('prev', 'model')             |               146.8 |               50.3 |
-| ('prev', 'model_avail')       |               148.6 |               50.9 |
-| ('prev', 'model_price')       |               140.6 |               48.1 |
-| ('prev', 'model_price_avail') |               137.1 |               46.9 |
-| ('prev', 'season_avg')        |               135.5 |               46.4 |
+|                                       |   avg_pts_per_round |   pct_of_hindsight |
+|:--------------------------------------|--------------------:|-------------------:|
+| ('hindsight', 'oracle')               |               292.3 |              100.0 |
+| ('played', 'ewma')                    |               135.7 |               46.4 |
+| ('played', 'model')                   |               150.2 |               51.4 |
+| ('played', 'model_price')             |               152.9 |               52.3 |
+| ('played', 'season_avg')              |               138.6 |               47.4 |
+| ('prev', 'ewma')                      |               129.3 |               44.2 |
+| ('prev', 'model')                     |               145.2 |               49.7 |
+| ('prev', 'model_avail')               |               145.2 |               49.7 |
+| ('prev', 'model_avail_hc')            |               144.1 |               49.3 |
+| ('prev', 'model_avail_hcbench')       |               144.9 |               49.6 |
+| ('prev', 'model_price')               |               141.8 |               48.5 |
+| ('prev', 'model_price_avail')         |               143.6 |               49.1 |
+| ('prev', 'model_price_avail_hc')      |               142.9 |               48.9 |
+| ('prev', 'model_price_avail_hcbench') |               139.3 |               47.7 |
+| ('prev', 'season_avg')                |               131.1 |               44.8 |
+
+Actual minus the optimizer's expected points, per round (negative = the forecast was
+too optimistic):
+
+|                                       |   2023 |   2024 |   2025 |   2026 |
+|:--------------------------------------|-------:|-------:|-------:|-------:|
+| ('played', 'ewma')                    |  -29.9 |   -6.3 |  -28.2 |  -23.8 |
+| ('played', 'model')                   |   -7.0 |    3.7 |   -6.6 |   -3.0 |
+| ('played', 'model_price')             |  nan   |  nan   |  nan   |   12.4 |
+| ('played', 'season_avg')              |  -40.9 |  -23.4 |  -28.0 |  -40.3 |
+| ('prev', 'ewma')                      |  -34.9 |   -8.6 |  -34.9 |  -39.3 |
+| ('prev', 'model')                     |  -11.4 |    0.2 |  -12.9 |  -10.7 |
+| ('prev', 'model_avail')               |   -5.5 |    6.0 |   -7.5 |   -6.8 |
+| ('prev', 'model_avail_hc')            |   -2.6 |   11.1 |   -1.0 |   -5.7 |
+| ('prev', 'model_avail_hcbench')       |   -2.4 |    3.8 |   -6.1 |  -10.5 |
+| ('prev', 'model_price')               |  nan   |  nan   |  nan   |    1.0 |
+| ('prev', 'model_price_avail')         |  nan   |  nan   |  nan   |    7.2 |
+| ('prev', 'model_price_avail_hc')      |  nan   |  nan   |  nan   |   10.6 |
+| ('prev', 'model_price_avail_hcbench') |  nan   |  nan   |  nan   |    3.4 |
+| ('prev', 'season_avg')                |  -45.8 |  -31.8 |  -36.5 |  -49.1 |
 
 ## Top 25 features (share of total gain, last trained model)
 
-|                      |   gain_share | description                                                |
-|:---------------------|-------------:|:-----------------------------------------------------------|
-| pir_ewm_h8           |        0.355 | Longer-run form PIR, weighted (half-life 8 games)          |
-| fp_ewm_h5            |        0.204 | Recent-form fantasy points, weighted (half-life 5 games)   |
-| pir_season_mean      |        0.051 | Season average PIR so far                                  |
-| fp_season_mean       |        0.044 | Season average fantasy points so far                       |
-| min_season_mean      |        0.031 | Season average minutes                                     |
-| min_l3               |        0.030 | Average minutes, last 3 games                              |
-| pir_ewm_h3           |        0.029 | Recent-form PIR, weighted (half-life 3 games)              |
-| fp_l10               |        0.023 | Average fantasy points, last 10 games                      |
-| is_home              |        0.013 | Home game                                                  |
-| rate_fd_p36          |        0.010 | Fouls drawn per 36 min                                     |
-| opp_fp_allowed       |        0.009 | Fantasy points the opponent allows per game                |
-| vacated_min          |        0.009 | Minutes of teammates missing this game (injury/rest)       |
-| usage_p36            |        0.008 | Possessions used per 36 min (shots + 0.44·FTA + turnovers) |
-| rate_dreb_p36        |        0.007 | Defensive rebounds per 36 min                              |
-| missed_streak        |        0.007 | Team games missed in a row before this one                 |
-| vacated_min_pos      |        0.006 | Minutes of missing teammates at his position               |
-| rate_tov_p36         |        0.006 | Turnovers per 36 min                                       |
-| elo_p_win            |        0.006 | Win probability from Elo (incl. home court)                |
-| prev_fp_mean         |        0.006 | Last season's average fantasy points                       |
-| career_games         |        0.006 | EuroLeague games played since 2016-17                      |
-| min_ewm_h5           |        0.005 | Recent minutes, weighted (half-life 5 games)               |
-| opp_elo              |        0.005 | Opponent Elo rating                                        |
-| rate_missed_fg_p36   |        0.005 | Missed shots per 36 min                                    |
-| rate_blk_against_p36 |        0.005 | Shots blocked (against him) per 36 min                     |
-| dnp_rate_season      |        0.005 | Share of his team's games missed this season               |
+|                    |   gain_share | description                                                |
+|:-------------------|-------------:|:-----------------------------------------------------------|
+| pir_ewm_h8         |        0.337 | Longer-run form PIR, weighted (half-life 8 games)          |
+| fp_ewm_h5          |        0.223 | Recent-form fantasy points, weighted (half-life 5 games)   |
+| pir_season_mean    |        0.051 | Season average PIR so far                                  |
+| fp_season_mean     |        0.048 | Season average fantasy points so far                       |
+| min_season_mean    |        0.031 | Season average minutes                                     |
+| min_l3             |        0.028 | Average minutes, last 3 games                              |
+| pir_ewm_h3         |        0.027 | Recent-form PIR, weighted (half-life 3 games)              |
+| fp_l10             |        0.022 | Average fantasy points, last 10 games                      |
+| is_home            |        0.012 | Home game                                                  |
+| rate_fd_p36        |        0.010 | Fouls drawn per 36 min                                     |
+| opp_fp_allowed     |        0.010 | Fantasy points the opponent allows per game                |
+| vacated_min        |        0.008 | Minutes of teammates missing this game (injury/rest)       |
+| usage_p36          |        0.008 | Possessions used per 36 min (shots + 0.44·FTA + turnovers) |
+| missed_streak      |        0.007 | Team games missed in a row before this one                 |
+| rate_dreb_p36      |        0.007 | Defensive rebounds per 36 min                              |
+| rate_tov_p36       |        0.007 | Turnovers per 36 min                                       |
+| vacated_min_pos    |        0.006 | Minutes of missing teammates at his position               |
+| min_ewm_h5         |        0.006 | Recent minutes, weighted (half-life 5 games)               |
+| elo_p_win          |        0.006 | Win probability from Elo (incl. home court)                |
+| career_games       |        0.006 | EuroLeague games played since 2016-17                      |
+| prev_fp_mean       |        0.006 | Last season's average fantasy points                       |
+| rate_missed_fg_p36 |        0.005 | Missed shots per 36 min                                    |
+| opp_elo            |        0.005 | Opponent Elo rating                                        |
+| elo_exp_margin     |        0.005 | Expected margin from Elo (points)                          |
+| rate_missed_ft_p36 |        0.005 | Missed free throws per 36 min                              |

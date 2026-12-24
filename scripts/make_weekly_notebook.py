@@ -46,7 +46,7 @@ cells = [
         "MAX_TRADES = 4         # 4 per round; raise it during an unlimited window\n"
         "SAVE = True            # save the result to recommendations/ (set False for test runs)\n\n"
         "# Calibration (docs/live_review_r14_r19.md)\n"
-        "PRICE_BLEND = True     # blend the model with the app's price (fixes over-optimistic forecasts)\n"
+        "PRICE_BLEND = False    # blend the model with the app's price (calibrates; not needed with the haircut)\n"
         "HAIRCUT = 'all'        # falling-minutes haircut: 'all' roles, 'bench' only, or 'off'"
     ),
     nbf.v4.new_code_cell(
