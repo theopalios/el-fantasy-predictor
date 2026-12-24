@@ -3,6 +3,7 @@
     best_squad(players, coaches, value_col="exp")
 
 players: DataFrame (unique index) with columns pos (G/F/C), team, price, <value_col>
+         (optional <bench_value_col>: value when on the bench, before the bench multiplier)
 coaches: DataFrame (unique index) with columns team, price, <value_col>
 """
 
@@ -36,11 +37,14 @@ def best_squad(
     current: set | None = None,
     max_new: int | None = None,
     trade_penalty: float = 0.0,
+    bench_value_col: str | None = None,
 ) -> SquadResult:
     """`current` + `max_new`: start from an existing roster (player and coach indices) and
     allow at most `max_new` incoming players/coach (the trade limit; coach counts).
     `trade_penalty`: points a trade must gain to be worth making (design §7, epsilon).
     `locked` / `excluded` may contain player or coach indices.
+    `bench_value_col`: per-player value used for the bench role (e.g. a haircut forecast);
+    defaults to `value_col`. The reported objective uses the same per-role values.
     Optional column `captain_ok` (bool) on players: False = may not be captain (e.g. a game
     moved out of its round scores the season average and the captain is not doubled)."""
     rules = rules or default_rules()
@@ -63,10 +67,11 @@ def best_squad(
     x = {i: s[i] + m[i] + b[i] for i in P.index}
 
     v = P[value_col].to_dict()
+    vb = P[bench_value_col].fillna(P[value_col]).to_dict() if bench_value_col else v
     vc = C[value_col].to_dict()
     prob += (
-        pulp.lpSum(v[i] * (mult["starter"] * s[i] + mult["sixth_man"] * m[i] + mult["bench"] * b[i]
-                           + captain_extra * c[i]) for i in P.index)
+        pulp.lpSum(v[i] * (mult["starter"] * s[i] + mult["sixth_man"] * m[i] + captain_extra * c[i])
+                   + vb[i] * mult["bench"] * b[i] for i in P.index)
         + pulp.lpSum(vc[k] * mult["head_coach"] * h[k] for k in C.index)
     )
 
@@ -127,7 +132,8 @@ def best_squad(
     # report pure expected points (without any trade penalty)
     w = out["role"].map({"starter": mult["starter"], "sixth": mult["sixth_man"], "bench": mult["bench"]})
     w = w * out["captain"].map({True: rules.captain_multiplier, False: 1.0})
-    expected = float((w * out[value_col]).sum() + mult["head_coach"] * coach[value_col])
+    val = out[value_col].where(out["role"] != "bench", out.index.map(vb).to_series(index=out.index))
+    expected = float((w * val).sum() + mult["head_coach"] * coach[value_col])
     return SquadResult(status, out.sort_values(["role", "pos"]), coach, expected, cost)
 
 

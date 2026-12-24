@@ -76,3 +76,26 @@ def test_infeasible_budget_is_reported():
     players, coaches = _pool(seed=5)
     res = best_squad(players, coaches, budget=10)
     assert res.status != "Optimal" and res.players.empty
+
+
+def test_bench_value_col_changes_bench_and_objective():
+    players, coaches = _pool(seed=7)
+    base = best_squad(players, coaches)
+    bench = base.players.index[base.players["role"] == "bench"]
+    # a bench value of zero for the chosen bench players: they must leave the bench (or the squad)
+    hc = players.assign(exp_bench=players["exp"])
+    hc.loc[bench, "exp_bench"] = 0.0
+    res = best_squad(hc, coaches, bench_value_col="exp_bench")
+    assert res.status == "Optimal"
+    assert not set(res.players.index[res.players["role"] == "bench"]) & set(bench)
+    # the reported objective values bench players at exp_bench
+    w = res.players["role"].map({"starter": 1.0, "sixth": 1.0, "bench": 0.5}) * np.where(res.players["captain"], 2.0, 1.0)
+    val = np.where(res.players["role"] == "bench", res.players["exp_bench"], res.players["exp"])
+    assert abs((w * val).sum() + res.coach["exp"] - res.objective) < 1e-6
+
+
+def test_bench_value_col_equal_to_value_is_a_no_op():
+    players, coaches = _pool(seed=9)
+    a = best_squad(players, coaches)
+    b = best_squad(players.assign(exp_bench=players["exp"]), coaches, bench_value_col="exp_bench")
+    assert abs(a.objective - b.objective) < 1e-6

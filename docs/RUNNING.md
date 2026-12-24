@@ -153,6 +153,9 @@ python -m elfantasy.weekly --matchday 15 --budget 101.4 --out "Mike James" --dou
 `--out`, `--doubtful`, `--probable`, `--exclude` and `--lock` can be repeated. `--exclude` and
 `--lock` also accept coaches. For roster trades, use the notebook or ask Claude.
 
+Calibration is on by default. To compare with the uncalibrated model, use `--no-price-blend`
+and `--haircut off` (`--haircut bench` applies the falling-minutes haircut to the bench role only).
+
 ### 3.4 After the round
 
 ```bash
@@ -202,6 +205,8 @@ Saved replays are scored by `python -m elfantasy.evaluate` like any other recomm
 | `BANK` | `0.0` | Unspent credits (roster mode). |
 | `MAX_TRADES` | `4` | Trades allowed this round (the coach counts as one). Use 11 in an unlimited window. A trade is only suggested if it gains at least 1 expected point. |
 | `SAVE` | `True` | Save the result to `recommendations/` (set `False` for test runs). |
+| `PRICE_BLEND` | `True` | Blend the model's points-if-he-plays with the app's price, fitted on this season's earlier rounds. It stops the expected totals from overshooting (see `docs/live_review_r14_r19.md`). Adds about 20 seconds. |
+| `HAIRCUT` | `'all'` | Falling-minutes haircut: players whose last 3 games are below their 10-game minutes average lose up to 25% of their expected points. `'bench'` = bench role only, `'off'` = none. |
 
 Names can be full names or any unique part ("Vezenkov"). If a name matches several players, you
 get an error listing them.
@@ -213,9 +218,10 @@ get an error listing them.
 | Column | Meaning |
 |---|---|
 | `role` | Fantasy role. `starter (C)` = captain (double points). The sixth man also scores full points. Bench = half. |
-| `exp_pts` | Expected fantasy points = P(plays) × points if he plays. **This is what the optimizer maximizes.** |
-| `pts_if_plays` | The player model's prediction if he plays (includes the team-win bonus on average). |
+| `exp_pts` | Expected fantasy points = P(plays) × points if he plays × reliability. **This is what the optimizer maximizes.** |
+| `pts_if_plays` | Points if he plays (includes the team-win bonus on average): the player model blended with the app's price. |
 | `p_play` | Probability he plays: your override > the app's probability > our availability model (details in `docs/design.md` §6.2). |
+| `reliability` | Falling-minutes haircut factor (1.0 = steady or rising minutes, down to 0.75). `exp_pts` already includes it. |
 | `real_lineup` | The app's projected real-life line-up: starter / bench / out. Not the fantasy role. |
 | `pts_per_credit` | Expected points per credit; high = good value. |
 | Coaches `p_win`, `exp_pts` | Win probability and expected coach points from the game model (margin buckets: +25 … −20). |

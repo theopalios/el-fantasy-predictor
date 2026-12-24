@@ -44,18 +44,22 @@ cells = [
         "ROSTER = None          # e.g. ['Sasha Vezenkov', ..., 'Georgios Bartzokas']\n"
         "BANK = 0.0             # unspent credits\n"
         "MAX_TRADES = 4         # 4 per round; raise it during an unlimited window\n"
-        "SAVE = True           # save the result to recommendations/ (set False for test runs)"
+        "SAVE = True            # save the result to recommendations/ (set False for test runs)\n\n"
+        "# Calibration (docs/live_review_r14_r19.md)\n"
+        "PRICE_BLEND = True     # blend the model with the app's price (fixes over-optimistic forecasts)\n"
+        "HAIRCUT = 'all'        # falling-minutes haircut: 'all' roles, 'bench' only, or 'off'"
     ),
     nbf.v4.new_code_cell(
         "rec = recommend(matchday=MATCHDAY, budget=BUDGET, overrides=OVERRIDES, locked=LOCKED,\n"
         "                excluded=EXCLUDED, roster=ROSTER, bank=BANK, max_trades=MAX_TRADES,\n"
-        "                refresh=REFRESH)\n"
+        "                refresh=REFRESH, price_blend=PRICE_BLEND, haircut=HAIRCUT)\n"
         "print(f'Round {rec.matchday} | deadline {rec.deadline:%a %d %b %H:%M} UTC | '\n"
         "      f'expected {rec.squad.objective:.1f} pts | cost {rec.squad.cost:.1f} / {rec.budget:.1f}')\n"
         "for n in rec.notes:\n"
         "    print('note:', n)"
     ),
-    nbf.v4.new_markdown_cell("## Best 11\n\n`exp_pts` = P(plays) × points if he plays. Captain marked (C)."),
+    nbf.v4.new_markdown_cell("## Best 11\n\n`exp_pts` = P(plays) × points if he plays × reliability "
+                             "(falling-minutes haircut). Captain marked (C)."),
     nbf.v4.new_code_cell("display(rec.squad_table())\nrec.coach_pick()"),
     nbf.v4.new_markdown_cell("## Captain shortlist"),
     nbf.v4.new_code_cell("rec.captain_shortlist()"),

@@ -31,6 +31,7 @@ from elfantasy.features.catalog import FEATURE_DESCRIPTIONS
 from elfantasy.features.common import Store
 from elfantasy.models import baselines as B
 from elfantasy.models.availability import AvailabilityModel
+from elfantasy.models.calibration import PriceBlend, minutes_reliability
 from elfantasy.models.game import GameModel, game_frame
 from elfantasy.models.player_points import PlayerPointsModel
 from elfantasy.paths import PROCESSED_DIR, REPO_ROOT
@@ -41,14 +42,6 @@ EVAL = (2023, 2024, 2025, 2026)
 TUNING_SEASON = 2023
 PRICE_SEASON = 2026
 BLOCK = 5
-
-
-def _ols_blend(prior: pd.DataFrame, cols: list[str]) -> np.ndarray | None:
-    if len(prior) < 150:
-        return None
-    A = np.column_stack([np.ones(len(prior))] + [prior[c].to_numpy(float) for c in cols])
-    coef, *_ = np.linalg.lstsq(A, prior["y_fantasy_pts"].to_numpy(float), rcond=None)
-    return coef
 
 
 def run() -> dict:
@@ -145,17 +138,22 @@ def run() -> dict:
     coach = coach.rename(columns={"coach_pts": "coach_actual", "coach_model": "coach_pred"})
 
     # ---- 2026-27: blend the model with the app's price, refit each round on earlier rounds
+    # (models/calibration.py; the live pipeline does the same)
     df["pred_model_price"] = np.nan
+    blend_rows = []
     for r in sorted(df.loc[df["season"] == PRICE_SEASON, "round"].unique()):
         prior = df[(df["season"] == PRICE_SEASON) & (df["round"] < r) & df["y_played"] & df["pool_played"]]
-        prior = prior.dropna(subset=["pred_model", "price"])
-        coef = _ols_blend(prior, ["pred_model", "price"])
+        blend = PriceBlend.fit(prior, model_col="pred_model")
         m = (df["season"] == PRICE_SEASON) & (df["round"] == r)
-        if coef is None:
-            df.loc[m, "pred_model_price"] = df.loc[m, "pred_model"]
-        else:
-            df.loc[m, "pred_model_price"] = coef[0] + coef[1] * df.loc[m, "pred_model"] + coef[2] * df.loc[m, "price"]
+        df.loc[m, "pred_model_price"] = blend.predict(df.loc[m, "pred_model"], df.loc[m, "price"])
+        a, b, c = blend.coef if blend.active else (np.nan, np.nan, np.nan)
+        blend_rows.append({"round": r, "n": blend.n, "a": a, "b_model": b, "c_price": c})
+    out["blend"] = pd.DataFrame(blend_rows).set_index("round")
     df["pred_model_price_avail"] = df["pred_model_price"] * df["p_play"]
+    # falling-minutes haircut (models/calibration.py)
+    df["reliability"] = minutes_reliability(df["min_l3"], df["min_l10"])
+    df["pred_model_avail_hc"] = df["pred_model_avail"] * df["reliability"]
+    df["pred_model_price_avail_hc"] = df["pred_model_price_avail"] * df["reliability"]
 
     # ---- metrics
     pred_cols = ["pred_season_avg", "pred_ewma", "pred_model", "pred_model_price"]
@@ -163,10 +161,12 @@ def run() -> dict:
 
     sims = []
     for s in EVAL:
-        prev_cols = ["pred_season_avg", "pred_ewma", "pred_model", "pred_model_avail"]
+        prev_cols = ["pred_season_avg", "pred_ewma", "pred_model", "pred_model_avail", "pred_model_avail_hc",
+                     ("model_avail_hcbench", "pred_model_avail", "pred_model_avail_hc")]
         played_cols = ["pred_season_avg", "pred_ewma", "pred_model"]
         if s == PRICE_SEASON:
-            prev_cols += ["pred_model_price", "pred_model_price_avail"]
+            prev_cols += ["pred_model_price", "pred_model_price_avail", "pred_model_price_avail_hc",
+                          ("model_price_avail_hcbench", "pred_model_price_avail", "pred_model_price_avail_hc")]
             played_cols += ["pred_model_price"]
         sim = squad_simulation(df[df["season"] == s], coach[coach["season"] == s], pred_cols,
                                pools={"prev": prev_cols, "played": played_cols})
@@ -209,6 +209,8 @@ def write_report(res: dict, path: Path) -> str:
     pct = tot.pivot_table(index=["pool", "method"], columns="season", values="pct_of_hindsight")
     allseasons = (sim.groupby(["pool", "method"])["points"].mean().rename("avg_pts_per_round").to_frame())
     allseasons["pct_of_hindsight"] = 100 * allseasons["avg_pts_per_round"] / sim[sim["method"] == "oracle"]["points"].mean()
+    calib = (sim[sim["method"] != "oracle"].assign(gap=lambda d: d["points"] - d["expected"])
+             .pivot_table(index=["pool", "method"], columns="season", values="gap"))
 
     imp = res["importance"].head(25).rename("gain_share").to_frame()
     imp["description"] = [FEATURE_DESCRIPTIONS.get(f, "") for f in imp.index]
@@ -235,7 +237,10 @@ def write_report(res: dict, path: Path) -> str:
         "",
         _md(m.set_index(["season", "method"]).drop(columns="split")),
         "",
-        "`model_price` (2026-27 only) blends the model with the app's price, refitted each round.",
+        "`model_price` (2026-27 only) blends the model with the app's price, refitted each round on",
+        "earlier rounds (`models/calibration.py`, off until 600 player-games are available):",
+        "",
+        _md(res["blend"], ".3f"),
         "",
         "## Availability: P(plays | played the team's previous game)",
         "",
@@ -264,7 +269,9 @@ def write_report(res: dict, path: Path) -> str:
         "`prev` = realistic pool (players who played their team's previous game; no injury news).",
         "`played` = known availability. `_avail` methods multiply by the availability model's",
         "P(plays). Coaches are picked with the game model for every method. 2023-24 to 2025-26 use",
-        "synthetic prices, 2026-27 real ones.",
+        "synthetic prices, 2026-27 real ones. `_hc` methods apply the falling-minutes haircut",
+        "(`models/calibration.py`) to every player; `_hcbench` only to the bench role. The haircut's",
+        "ramp was read off 2023-2026 picks, so its rows here are in-sample.",
         "",
         "Average points per round:",
         "",
@@ -277,6 +284,11 @@ def write_report(res: dict, path: Path) -> str:
         "All seasons pooled:",
         "",
         _md(allseasons, ".1f"),
+        "",
+        "Actual minus the optimizer's expected points, per round (negative = the forecast was",
+        "too optimistic):",
+        "",
+        _md(calib, ".1f"),
         "",
         "## Top 25 features (share of total gain, last trained model)",
         "",

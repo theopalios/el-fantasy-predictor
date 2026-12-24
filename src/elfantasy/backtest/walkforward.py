@@ -124,10 +124,16 @@ def prediction_metrics(df: pd.DataFrame, pred_cols: list[str]) -> pd.DataFrame:
 
 # --------------------------------------------------------------- squad simulation
 
+def col_name(col: str) -> str:
+    return col.replace("pred_", "")
+
+
 def squad_simulation(
     df: pd.DataFrame, coach_rows: pd.DataFrame, pred_cols: list[str], pools: dict[str, list[str]] | None = None
 ) -> pd.DataFrame:
-    """Best 11 per round (budget 100) for each prediction column and pool, vs hindsight."""
+    """Best 11 per round (budget 100) for each prediction column and pool, vs hindsight.
+    A pool entry is a column name, or (method_name, value_col, bench_value_col) for a method that
+    values bench players differently. 'expected' is the optimizer's own forecast of the squad."""
     pools = pools or {"prev": pred_cols, "played": pred_cols}
     out = []
     for r, R in df.groupby("round"):
@@ -142,12 +148,14 @@ def squad_simulation(
         out.append({"round": r, "pool": "hindsight", "method": "oracle", "points": best})
         for pool, cols in pools.items():
             P = R[R[f"pool_{pool}"]]
-            for col in cols:
-                res = best_squad(P.assign(exp=P[col]), C.assign(exp=C["coach_pred"]))
+            for entry in cols:
+                name, col, bench_col = entry if isinstance(entry, tuple) else (col_name(entry), entry, None)
+                Pv = P.assign(exp=P[col], exp_bench=P[bench_col] if bench_col else P[col])
+                res = best_squad(Pv, C.assign(exp=C["coach_pred"]), bench_value_col="exp_bench" if bench_col else None)
                 if res.status != "Optimal":
                     continue
                 pts = squad_points(res, actual, res.coach["coach_actual"])
-                out.append({"round": r, "pool": pool, "method": col.replace("pred_", ""), "points": pts,
+                out.append({"round": r, "pool": pool, "method": name, "points": pts,
                             "expected": res.objective, "cost": res.cost})
     return pd.DataFrame(out)
 

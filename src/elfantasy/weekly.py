@@ -10,7 +10,9 @@
 Pipeline: the app's line-ups for the round (price, fantasy position, P(plays)) -> features as
 of now -> player, availability and game models trained on all history -> expected fantasy
 points -> best squad under the rules. Availability: your overrides > the app's P(plays) >
-our availability model.
+our availability model. Calibration (models/calibration.py): points if he plays are blended
+with the app's price (fitted on this season's earlier rounds), and players whose minutes are
+falling get a haircut of up to 25%.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from elfantasy.backtest.walkforward import build_candidates
+from elfantasy.backtest.walkforward import build_candidates, fantasy_price_table
 from elfantasy.data.build import build_euroleague, current_season_year
 from elfantasy.data.fantasy_app import FantasyAppAPI, parse_lineups, parse_schedule
 from elfantasy.data.fantasy_build import build_fantasy
@@ -37,6 +39,7 @@ from elfantasy.features.catalog import FEATURE_DESCRIPTIONS
 from elfantasy.features.common import Store, asof_join
 from elfantasy.models import baselines as B
 from elfantasy.models.availability import AvailabilityModel
+from elfantasy.models.calibration import PriceBlend, in_season_predictions, minutes_reliability
 from elfantasy.models.game import GameModel, game_features, game_frame
 from elfantasy.models.player_points import FEATURES, PlayerPointsModel, _matrix
 from elfantasy.optimize.squad import SquadResult, best_squad
@@ -50,6 +53,7 @@ RETURNING_P = 0.85   # app says he plays but he missed his team's last game (inj
 NO_HISTORY_P = 0.25  # no EuroLeague box score this season: usually a 12th-15th man who rarely plays
 OVERRIDE_VALUES = ("OUT", "DOUBTFUL", "PROBABLE", "FIT")
 TRADE_EPSILON = 1.0  # a trade must gain at least this many expected points (design §7)
+HAIRCUT_MODES = ("all", "bench", "off")   # falling-minutes haircut: every role, bench role only, none
 POS_SHORT = {"Guard": "G", "Forward": "F", "Center": "C"}
 POSITIONS = ("Guard", "Forward", "Center")
 
@@ -77,10 +81,10 @@ class Recommendation:
     notes: list[str] = field(default_factory=list)
     my_squad: SquadResult | None = None   # roster mode: your squad after the suggested trades
 
-    _COLS = ["name", "team", "opp", "pos", "price", "exp_pts", "pts_if_plays", "p_play", "real_lineup"]
+    _COLS = ["name", "team", "opp", "pos", "price", "exp_pts", "pts_if_plays", "p_play", "reliability", "real_lineup"]
 
     def squad_table(self, squad: SquadResult | None = None) -> pd.DataFrame:
-        sq = (squad or self.squad).players.copy()
+        sq = _role_exp((squad or self.squad).players)
         order = {"starter": 0, "sixth": 1, "bench": 2}
         sq["order"] = sq["role"].map(order)
         sq = sq.sort_values(["order", "exp_pts"], ascending=[True, False])
@@ -169,23 +173,24 @@ class Recommendation:
         return "\n".join(lines)
 
     @staticmethod
+    def _player_rows(squad: SquadResult) -> list[dict]:
+        return [{"player_id": int(pid), "name": r["name"], "team": r["team"], "pos": r["pos"],
+                 "price": float(r["price"]), "role": r["role"], "captain": bool(r["captain"]),
+                 "exp_pts": float(r["exp_pts"]), "p_play": float(r["p_play"])}
+                for pid, r in _role_exp(squad.players).iterrows()]
+
+    @staticmethod
     def _squad_record(squad: SquadResult) -> dict:
         return {
             "expected_total": float(squad.objective),
             "cost": float(squad.cost),
-            "squad": [
-                {"player_id": int(pid), "name": r["name"], "team": r["team"], "pos": r["pos"],
-                 "price": float(r["price"]), "role": r["role"], "captain": bool(r["captain"]),
-                 "exp_pts": float(r["exp_pts"]), "p_play": float(r["p_play"])}
-                for pid, r in squad.players.iterrows()
-            ],
+            "squad": Recommendation._player_rows(squad),
             "coach": {"player_id": int(squad.coach.name), "name": squad.coach["name"], "team": squad.coach["team"],
                       "price": float(squad.coach["price"]), "exp_pts": float(squad.coach["exp_pts"])},
         }
 
     def to_record(self) -> dict:
         """Machine-readable summary, used by `python -m elfantasy.evaluate` after the round."""
-        sq = self.squad.players
         c = self.squad.coach
         return {
             "my_squad": self._squad_record(self.my_squad) if self.my_squad is not None else None,
@@ -196,12 +201,7 @@ class Recommendation:
             "budget": float(self.budget),
             "cost": float(self.squad.cost),
             "expected_total": float(self.squad.objective),
-            "squad": [
-                {"player_id": int(pid), "name": r["name"], "team": r["team"], "pos": r["pos"],
-                 "price": float(r["price"]), "role": r["role"], "captain": bool(r["captain"]),
-                 "exp_pts": float(r["exp_pts"]), "p_play": float(r["p_play"])}
-                for pid, r in sq.iterrows()
-            ],
+            "squad": self._player_rows(self.squad),
             "coach": {"player_id": int(c.name), "name": c["name"], "team": c["team"],
                       "price": float(c["price"]), "exp_pts": float(c["exp_pts"])},
             "notes": self.notes,
@@ -223,6 +223,28 @@ class Recommendation:
 
 
 # ---------------------------------------------------------------------------- helpers
+
+def _role_exp(players: pd.DataFrame) -> pd.DataFrame:
+    """Squad rows with exp_pts as the optimizer valued them: bench players at exp_bench."""
+    sq = players.copy()
+    if "exp_bench" in sq.columns and "role" in sq.columns:
+        sq["exp_pts"] = sq["exp_pts"].where(sq["role"] != "bench", sq["exp_bench"])
+    return sq
+
+
+def _fit_price_blend(train: pd.DataFrame, Xc: pd.DataFrame, cand: pd.DataFrame, year: int, matchday: int) -> PriceBlend:
+    """Price blend fitted on this season's rounds before `matchday`, using walk-forward
+    (out-of-sample) model predictions and the app's price in each of those rounds."""
+    rows = pd.concat([Xc, cand[["y_fantasy_pts", "y_played", "pool_played"]]], axis=1)
+    rows = rows[(rows["season"] == year) & (rows["round"] < matchday) & rows["y_played"] & rows["pool_played"]]
+    if rows.empty:
+        return PriceBlend(None, 0)
+    prices, _ = fantasy_price_table()
+    rows = rows.merge(prices[["player_code", "round", "price"]], on=["player_code", "round"],
+                      how="left").set_axis(rows.index)
+    rows["pred_model"] = in_season_predictions(train, rows, year, matchday)
+    return PriceBlend.fit(rows, model_col="pred_model")
+
 
 def _fmt(v) -> str:
     try:
@@ -306,10 +328,17 @@ def recommend(
     refresh: bool = False,
     snapshot: str | Path | None = None,
     as_of: pd.Timestamp | None = None,
+    price_blend: bool = True,
+    haircut: str = "all",
 ) -> Recommendation:
     """`snapshot`: replay a past round from a saved pre-deadline snapshot (its line-ups and
     play probabilities instead of live ones). `as_of`: use only box scores from before this
-    time (defaults to the snapshot's deadline), so the replay sees exactly what was known."""
+    time (defaults to the snapshot's deadline), so the replay sees exactly what was known.
+    `price_blend`: blend points-if-he-plays with the app's price (models/calibration.py).
+    `haircut`: falling-minutes haircut for every role ("all"), the bench role only ("bench")
+    or none ("off")."""
+    if haircut not in HAIRCUT_MODES:
+        raise ValueError(f"haircut must be one of {', '.join(HAIRCUT_MODES)}, not '{haircut}'")
     rules = default_rules()
     budget = rules.initial_budget if budget is None else budget
     if refresh:
@@ -451,8 +480,20 @@ def recommend(
 
     X["pts_if_plays"] = pm.predict(X)
     X["p_model"] = am.predict(X)
+
+    # ---- calibration: blend with the app's price, falling-minutes haircut (models/calibration.py)
+    X["pts_model"] = X["pts_if_plays"]
+    if price_blend:
+        blend = _fit_price_blend(train, Xc, cand, year, md["number"])
+        X["pts_if_plays"] = blend.predict(X["pts_model"], players.loc[X["player_id"], "price"].to_numpy())
+        notes.append("Forecast calibrated with the app's price: " + blend.describe())
+    X["reliability"] = minutes_reliability(X["min_l3"], X["min_l10"])
     players["pts_if_plays"] = np.nan
     players.loc[X["player_id"], "pts_if_plays"] = X["pts_if_plays"].to_numpy()
+    players["pts_model"] = np.nan
+    players.loc[X["player_id"], "pts_model"] = X["pts_model"].to_numpy()
+    players["reliability"] = 1.0
+    players.loc[X["player_id"], "reliability"] = X["reliability"].to_numpy()
     players.loc[X["player_id"], "p_model"] = X["p_model"].to_numpy()
     players["pts_if_plays"] = players["pts_if_plays"].fillna(fallback)
 
@@ -473,6 +514,16 @@ def recommend(
     players["p_play_app"] = players["p_play"]
     players["p_play"] = [p_final(pid, r) for pid, r in players.iterrows()]
     players["exp_pts"] = players["p_play"] * players["pts_if_plays"]
+    if haircut == "all":
+        players["exp_pts"] *= players["reliability"]
+    players["exp_bench"] = players["exp_pts"] * (players["reliability"] if haircut == "bench" else 1.0)
+    if haircut != "off":
+        cut = players[(players["reliability"] < 0.97) & (players["exp_pts"] >= 5)]
+        if len(cut):
+            notes.append(f"Falling-minutes haircut ({'bench role only' if haircut == 'bench' else 'every role'}) "
+                         f"on {len(cut)} players with 5+ expected points, e.g. "
+                         + ", ".join(f"{r['name']} x{r['reliability']:.2f}"
+                                     for _, r in cut.sort_values("exp_pts", ascending=False).head(4).iterrows()))
     players["captain_ok"] = True
     if moved_teams:
         # game moved out of the round: everyone on these teams scores his season average
@@ -480,6 +531,7 @@ def recommend(
         season_avg = pd.Series(X["fp_season_mean"].to_numpy(), index=X["player_id"])
         on_moved = players["team_abbr"].isin(moved_teams)
         players.loc[on_moved, "exp_pts"] = players.index[on_moved].map(season_avg).fillna(0.0)
+        players.loc[on_moved, "exp_bench"] = players.loc[on_moved, "exp_pts"]
         players.loc[on_moved, "p_play"] = 1.0
         players.loc[on_moved, "captain_ok"] = False
         notes.append(f"Game(s) moved out of this round for {', '.join(sorted(moved_teams))}: their players and "
@@ -513,7 +565,8 @@ def recommend(
     coaches["team"] = coaches["team_abbr"]
 
     # ---- optimize
-    squad = best_squad(players.assign(exp=players["exp_pts"]), coaches.assign(exp=coaches["exp_pts"]),
+    pl_opt, co_opt = players.assign(exp=players["exp_pts"]), coaches.assign(exp=coaches["exp_pts"])
+    squad = best_squad(pl_opt, co_opt, bench_value_col="exp_bench",
                        budget=budget, locked=lock, excluded=excl)
     if squad.status != "Optimal":
         raise RuntimeError(f"optimizer status {squad.status}: check budget/locks")
@@ -522,10 +575,10 @@ def recommend(
     if current:
         cur_value = float(players.loc[players.index.intersection(list(current)), "price"].sum()
                           + coaches.loc[coaches.index.intersection(list(current)), "price"].sum())
-        mine = best_squad(players.assign(exp=players["exp_pts"]), coaches.assign(exp=coaches["exp_pts"]),
+        mine = best_squad(pl_opt, co_opt, bench_value_col="exp_bench",
                           budget=bank + cur_value + 1e-6, locked=lock, excluded=excl, current=current,
                           max_new=max_trades, trade_penalty=TRADE_EPSILON)
-        keep = best_squad(players.assign(exp=players["exp_pts"]), coaches.assign(exp=coaches["exp_pts"]),
+        keep = best_squad(pl_opt, co_opt, bench_value_col="exp_bench",
                           budget=bank + cur_value + 1e-6, current=current, max_new=0)
         if mine.status != "Optimal":
             raise RuntimeError(f"roster mode: optimizer status {mine.status} (is the roster complete and valid?)")
@@ -571,6 +624,9 @@ def main() -> None:
     ap.add_argument("--refresh", action="store_true", help="fetch new box scores and player list first")
     ap.add_argument("--snapshot", default=None, help="replay a past round from a saved snapshot (.json.gz)")
     ap.add_argument("--save", action="store_true", help="write the markdown to recommendations/")
+    ap.add_argument("--no-price-blend", action="store_true", help="use the raw model, without the app's price")
+    ap.add_argument("--haircut", choices=HAIRCUT_MODES, default="all",
+                    help="falling-minutes haircut: every role (default), bench role only, or off")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     overrides = ({n: "OUT" for n in args.out} | {n: "DOUBTFUL" for n in args.doubtful}
@@ -578,7 +634,7 @@ def main() -> None:
     try:
         rec = recommend(matchday=args.matchday, budget=args.budget, overrides=overrides,
                         excluded=args.exclude, locked=args.lock, refresh=args.refresh,
-                        snapshot=args.snapshot)
+                        snapshot=args.snapshot, price_blend=not args.no_price_blend, haircut=args.haircut)
     except (ValueError, KeyError) as exc:
         raise SystemExit(f"error: {exc}")
     print(rec.to_markdown())
