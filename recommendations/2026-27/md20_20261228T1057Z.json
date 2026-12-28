@@ -1,0 +1,271 @@
+{
+ "my_squad": {
+  "expected_total": 134.87043473886615,
+  "cost": 103.89999999999999,
+  "squad": [
+   {
+    "player_id": 8644,
+    "name": "Stefan Joksimovic",
+    "team": "KBA",
+    "pos": "F",
+    "price": 4.9,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 5.133334733404017,
+    "p_play": 0.9074911260525036
+   },
+   {
+    "player_id": 11501,
+    "name": "Tyrese Martin",
+    "team": "BAR",
+    "pos": "F",
+    "price": 7.8,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 6.42761222887498,
+    "p_play": 0.9236372744081913
+   },
+   {
+    "player_id": 11521,
+    "name": "Marc-owen Fodzo Dada",
+    "team": "ASV",
+    "pos": "G",
+    "price": 4.6,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 2.741841478676932,
+    "p_play": 0.8516678774173738
+   },
+   {
+    "player_id": 11496,
+    "name": "Andrej Bjelic",
+    "team": "CZV",
+    "pos": "G",
+    "price": 4.0,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 3.502079727033614,
+    "p_play": 0.85
+   },
+   {
+    "player_id": 3846,
+    "name": "Tyson Ward",
+    "team": "OLY",
+    "pos": "F",
+    "price": 9.1,
+    "role": "sixth",
+    "captain": false,
+    "exp_pts": 12.777160706582697,
+    "p_play": 0.9709679645782581
+   },
+   {
+    "player_id": 4094,
+    "name": "Kenan Kamenjas",
+    "team": "KBA",
+    "pos": "C",
+    "price": 7.3,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 10.215263101346444,
+    "p_play": 0.9410325942816453
+   },
+   {
+    "player_id": 3843,
+    "name": "Moses Wright",
+    "team": "MIL",
+    "pos": "C",
+    "price": 17.7,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 18.02901933697837,
+    "p_play": 0.9503060146452172
+   },
+   {
+    "player_id": 11487,
+    "name": "Dario Saric",
+    "team": "EFS",
+    "pos": "F",
+    "price": 14.7,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 17.308929510132774,
+    "p_play": 0.9709318723818059
+   },
+   {
+    "player_id": 3791,
+    "name": "Carlik Jones",
+    "team": "PAR",
+    "pos": "G",
+    "price": 17.0,
+    "role": "starter",
+    "captain": true,
+    "exp_pts": 21.477089277156388,
+    "p_play": 0.9643979821774532
+   },
+   {
+    "player_id": 3851,
+    "name": "Andres Feliz",
+    "team": "RMB",
+    "pos": "G",
+    "price": 10.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 12.935036229194251,
+    "p_play": 0.9532303773409564
+   }
+  ],
+  "coach": {
+   "player_id": 4172,
+   "name": "Sergio Scariolo",
+   "team": "HTA",
+   "price": 6.6,
+   "exp_pts": 11.748413216324057
+  }
+ },
+ "season": 2026,
+ "matchday": 20,
+ "generated_utc": "2026-12-28T10:57:41.256006+00:00",
+ "deadline_utc": "2026-12-29T17:45:00+00:00",
+ "budget": 100.0,
+ "cost": 100.0,
+ "expected_total": 140.5768052411502,
+ "squad": [
+  {
+   "player_id": 3947,
+   "name": "Bryant Dunston",
+   "team": "OLY",
+   "pos": "C",
+   "price": 4.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 3.472739920859495,
+   "p_play": 0.85
+  },
+  {
+   "player_id": 3986,
+   "name": "Niels Giffey",
+   "team": "BAY",
+   "pos": "F",
+   "price": 4.4,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.070607905342977,
+   "p_play": 0.740519468337036
+  },
+  {
+   "player_id": 4156,
+   "name": "Jeremy Morgan",
+   "team": "PBB",
+   "pos": "F",
+   "price": 4.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 3.8186467081299726,
+   "p_play": 0.9263681996279142
+  },
+  {
+   "player_id": 4758,
+   "name": "Perry Dozier",
+   "team": "EFS",
+   "pos": "G",
+   "price": 5.3,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 8.693537276902092,
+   "p_play": 0.9498808146619183
+  },
+  {
+   "player_id": 3846,
+   "name": "Tyson Ward",
+   "team": "OLY",
+   "pos": "F",
+   "price": 9.1,
+   "role": "sixth",
+   "captain": false,
+   "exp_pts": 12.777160706582697,
+   "p_play": 0.9709679645782581
+  },
+  {
+   "player_id": 4808,
+   "name": "Bruno Fernando",
+   "team": "EFS",
+   "pos": "C",
+   "price": 11.3,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 14.81797270099114,
+   "p_play": 0.958038421180097
+  },
+  {
+   "player_id": 11487,
+   "name": "Dario Saric",
+   "team": "EFS",
+   "pos": "F",
+   "price": 14.7,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 17.308929510132774,
+   "p_play": 0.9709318723818059
+  },
+  {
+   "player_id": 7193,
+   "name": "Vasilije Micic",
+   "team": "HTA",
+   "pos": "G",
+   "price": 12.0,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 15.660704784756533,
+   "p_play": 0.9596826089678746
+  },
+  {
+   "player_id": 3791,
+   "name": "Carlik Jones",
+   "team": "PAR",
+   "pos": "G",
+   "price": 17.0,
+   "role": "starter",
+   "captain": true,
+   "exp_pts": 21.477089277156388,
+   "p_play": 0.9643979821774532
+  },
+  {
+   "player_id": 4360,
+   "name": "Evan Fournier",
+   "team": "OLY",
+   "pos": "G",
+   "price": 11.6,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 15.281679862432952,
+   "p_play": 0.9461615851225051
+  }
+ ],
+ "coach": {
+  "player_id": 4172,
+  "name": "Sergio Scariolo",
+  "team": "HTA",
+  "price": 6.6,
+  "exp_pts": 11.748413216324057
+ },
+ "notes": [
+  "Falling-minutes haircut (every role): 21 players with 5+ expected points have falling minutes, e.g. Sasha Vezenkov x0.85, Mfiondu Kabengele x0.84, Neal Sako x0.84, Kenneth Faried x0.79",
+  "40 players have not played a EuroLeague game this season (13 of them not mapped to EuroLeague ids): debut average 5.1 pts \u00d7 P(plays) 0.25 unless you override",
+  "Box scores through 2026-12-23; app line-ups fetched 2026-12-28 10:56 UTC"
+ ],
+ "trades": {
+  "out": [
+   "Justin Robinson",
+   "Sasha Vezenkov",
+   "Joel Parra",
+   "Ibon Navarro"
+  ],
+  "in": [
+   "Dario Saric",
+   "Sergio Scariolo",
+   "Tyson Ward",
+   "Carlik Jones"
+  ],
+  "gain": 25.431166712014672
+ }
+}
