@@ -1,0 +1,272 @@
+{
+ "my_squad": {
+  "expected_total": 136.43283572669776,
+  "cost": 104.1,
+  "squad": [
+   {
+    "player_id": 11501,
+    "name": "Tyrese Martin",
+    "team": "BAR",
+    "pos": "F",
+    "price": 7.8,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 8.164032153723412,
+    "p_play": 0.9435724193212595
+   },
+   {
+    "player_id": 3950,
+    "name": "Ognjen Dobric",
+    "team": "CZV",
+    "pos": "F",
+    "price": 4.6,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 6.29347917905475,
+    "p_play": 0.9287829694884973
+   },
+   {
+    "player_id": 8644,
+    "name": "Stefan Joksimovic",
+    "team": "KBA",
+    "pos": "F",
+    "price": 4.9,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 5.323472869626907,
+    "p_play": 0.8859810669653828
+   },
+   {
+    "player_id": 11521,
+    "name": "Marc-owen Fodzo Dada",
+    "team": "ASV",
+    "pos": "G",
+    "price": 4.6,
+    "role": "bench",
+    "captain": false,
+    "exp_pts": 3.409914808359022,
+    "p_play": 0.8530114025582614
+   },
+   {
+    "player_id": 3791,
+    "name": "Carlik Jones",
+    "team": "PAR",
+    "pos": "G",
+    "price": 17.0,
+    "role": "sixth",
+    "captain": false,
+    "exp_pts": 18.729533399515287,
+    "p_play": 0.9708586132250532
+   },
+   {
+    "player_id": 3843,
+    "name": "Moses Wright",
+    "team": "MIL",
+    "pos": "C",
+    "price": 17.7,
+    "role": "starter",
+    "captain": true,
+    "exp_pts": 19.41603902175746,
+    "p_play": 0.9603627813065632
+   },
+   {
+    "player_id": 4094,
+    "name": "Kenan Kamenjas",
+    "team": "KBA",
+    "pos": "C",
+    "price": 7.3,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 8.238975252058484,
+    "p_play": 0.8923421665066082
+   },
+   {
+    "player_id": 3973,
+    "name": "Joel Parra",
+    "team": "BAR",
+    "pos": "F",
+    "price": 8.6,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 11.887008367248118,
+    "p_play": 0.9572366773770065
+   },
+   {
+    "player_id": 3851,
+    "name": "Andres Feliz",
+    "team": "RMB",
+    "pos": "G",
+    "price": 10.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 12.29552396875234,
+    "p_play": 0.9532167498584911
+   },
+   {
+    "player_id": 4247,
+    "name": "Chris Jones",
+    "team": "CZV",
+    "pos": "G",
+    "price": 14.2,
+    "role": "starter",
+    "captain": false,
+    "exp_pts": 18.13994038936472,
+    "p_play": 0.9751358069782947
+   }
+  ],
+  "coach": {
+   "player_id": 3938,
+   "name": "Ibon Navarro",
+   "team": "CZV",
+   "price": 7.2,
+   "exp_pts": 16.71432680086186
+  }
+ },
+ "season": 2026,
+ "matchday": 21,
+ "generated_utc": "2026-12-31T02:06:22.248334+00:00",
+ "deadline_utc": "2027-01-06T19:30:00+00:00",
+ "budget": 100.0,
+ "cost": 99.8,
+ "expected_total": 139.7748837778591,
+ "squad": [
+  {
+   "player_id": 3933,
+   "name": "Leopold Cavaliere",
+   "team": "PBB",
+   "pos": "F",
+   "price": 4.2,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.997636361580611,
+   "p_play": 0.9420274953839755
+  },
+  {
+   "player_id": 3950,
+   "name": "Ognjen Dobric",
+   "team": "CZV",
+   "pos": "F",
+   "price": 4.6,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 6.29347917905475,
+   "p_play": 0.9287829694884973
+  },
+  {
+   "player_id": 3896,
+   "name": "Juan Nunez",
+   "team": "BAR",
+   "pos": "G",
+   "price": 4.0,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 4.130258204310625,
+   "p_play": 0.85
+  },
+  {
+   "player_id": 3915,
+   "name": "Matteo Spagnolo",
+   "team": "KBA",
+   "pos": "G",
+   "price": 5.5,
+   "role": "bench",
+   "captain": false,
+   "exp_pts": 7.573566469435734,
+   "p_play": 0.9423606116449433
+  },
+  {
+   "player_id": 3973,
+   "name": "Joel Parra",
+   "team": "BAR",
+   "pos": "F",
+   "price": 8.6,
+   "role": "sixth",
+   "captain": false,
+   "exp_pts": 11.887008367248118,
+   "p_play": 0.9572366773770065
+  },
+  {
+   "player_id": 14009,
+   "name": "Dain Dainja",
+   "team": "BAR",
+   "pos": "C",
+   "price": 9.4,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 11.582122340742178,
+   "p_play": 0.9519320779075361
+  },
+  {
+   "player_id": 3843,
+   "name": "Moses Wright",
+   "team": "MIL",
+   "pos": "C",
+   "price": 17.7,
+   "role": "starter",
+   "captain": true,
+   "exp_pts": 19.41603902175746,
+   "p_play": 0.9603627813065632
+  },
+  {
+   "player_id": 3770,
+   "name": "Chima Moneke",
+   "team": "CZV",
+   "pos": "F",
+   "price": 15.1,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 18.180917844600526,
+   "p_play": 0.9418599053197676
+  },
+  {
+   "player_id": 4247,
+   "name": "Chris Jones",
+   "team": "CZV",
+   "pos": "G",
+   "price": 14.2,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 18.13994038936472,
+   "p_play": 0.9751358069782947
+  },
+  {
+   "player_id": 7217,
+   "name": "Tyson Carter",
+   "team": "CZV",
+   "pos": "G",
+   "price": 9.3,
+   "role": "starter",
+   "captain": false,
+   "exp_pts": 12.941019884335889,
+   "p_play": 0.9598037301207923
+  }
+ ],
+ "coach": {
+  "player_id": 3938,
+  "name": "Ibon Navarro",
+  "team": "CZV",
+  "price": 7.2,
+  "exp_pts": 16.71432680086186
+ },
+ "notes": [
+  "Falling-minutes haircut (every role): 23 players with 5+ expected points have falling minutes, e.g. Mfiondu Kabengele x0.77, Jonas Valanciunas x0.81, Justin Robinson x0.83, Sylvain Francisco x0.84",
+  "34 players have not played a EuroLeague game this season (11 of them not mapped to EuroLeague ids): debut average 5.1 pts \u00d7 P(plays) 0.25 unless you override",
+  "Box scores through 2026-12-30; app line-ups fetched 2026-12-31 02:05 UTC"
+ ],
+ "trades": {
+  "out": [
+   "Andrej Bjelic",
+   "Sergio Scariolo",
+   "Tyson Ward",
+   "Dario Saric"
+  ],
+  "in": [
+   "Ibon Navarro",
+   "Joel Parra",
+   "Ognjen Dobric",
+   "Chris Jones"
+  ],
+  "gain": 26.48952074382339
+ },
+ "dry_run": "Early run (31 Dec, 02:05 UTC): the app has not yet applied the post-Round-20 price update, so prices and the budget are Round 20's. Re-run after the update and closer to the 6 Jan deadline."
+}
